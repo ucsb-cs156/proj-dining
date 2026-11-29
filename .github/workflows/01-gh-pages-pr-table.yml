@@ -22,6 +22,6 @@ permissions:
 
 jobs:
   call-gh-pages-pr-table:
-    uses: ucsb-cs156/workflows/.github/workflows/01-gh-pages-pr-table.yml@main
+    uses: ucsb-cs156/workflows/.github/workflows/01-gh-pages-pr-table.yml@pc-54-pr-table-flags
     secrets:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
