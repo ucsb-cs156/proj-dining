@@ -13,6 +13,6 @@ permissions:
 
 jobs:
   call-chromatic-pr:
-    uses: ucsb-cs156/workflows/.github/workflows/55-chromatic-pr.yml@pc-52-reusable-chromatic
+    uses: ucsb-cs156/workflows/.github/workflows/55-chromatic-pr.yml@main
     secrets:
       CHROMATIC_PROJECT_TOKEN: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
