@@ -126,3 +126,5 @@ describe("Footer tests", () => {
     ).not.toBeInTheDocument();
   });
 });
+
+// TEMPORARY: touched to verify ucsb-cs156/workflows#57. This PR is a test and will be closed, not merged.
