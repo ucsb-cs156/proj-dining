@@ -14,9 +14,5 @@ permissions:
 jobs:
   call-chromatic-main:
     uses: ucsb-cs156/workflows/.github/workflows/53-chromatic-main-branch.yml@pc-52-reusable-chromatic
-    with:
-      # This repo's previous local workflow did not pass forceRebuild to Chromatic;
-      # keep that behavior. (The other project repos use the default, true.)
-      FORCE_REBUILD: false
     secrets:
       CHROMATIC_PROJECT_TOKEN: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
