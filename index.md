@@ -143,8 +143,8 @@ the Storybook links it can also mean that no story is affected by the pull reque
 <td>{% include report-cell.html pr=pr file="jacoco/index.html" href="jacoco" label="jacoco" main="jacoco" part="backend" touched=pr.backend %}</td>
 <td>{% include report-cell.html pr=pr file="pitest/index.html" href="pitest" label="pitest" main="pitest" part="backend" touched=pr.backend %}</td>
 <td>{% include report-cell.html pr=pr file="coverage/index.html" href="coverage" label="coverage" main="coverage" part="frontend" touched=pr.frontend %}</td>
-<td>{% include report-cell.html pr=pr file="stryker/mutation.html" href="stryker/mutation.html" label="stryker" main="stryker/mutation.html" part="frontend" touched=pr.frontend %}</td>
-<td>{% include report-cell.html pr=pr file="storybook-coverage/index.html" href="storybook-coverage" label="Storybook Coverage" main="storybook-coverage" part="frontend" touched=pr.frontend %}</td>
+<td>{% include report-cell.html pr=pr file="stryker/mutation.html" href="stryker/mutation.html" label="stryker" main="stryker/mutation.html" part="frontend source code (frontend/src)" touched=pr.frontendSrc %}</td>
+<td>{% include report-cell.html pr=pr file="storybook-coverage/index.html" href="storybook-coverage" label="Storybook Coverage" main="storybook-coverage" part="frontend source code (frontend/src)" touched=pr.frontendSrc %}</td>
 </tr>
 {% endfor %}
 </tbody>
