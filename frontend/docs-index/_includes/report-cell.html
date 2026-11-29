@@ -7,9 +7,9 @@
     href     what the link points to, below prs/<number>/   e.g. "jacoco"
     label    the link text
     main     the same report for the main branch            e.g. "jacoco"
-    part     "backend" or "frontend"
-    touched  pr.backend or pr.frontend: does the PR change that part of the code?
-             (set by workflow 01; see ucsb-cs156/workflows#54)
+    part     what the report depends on, for the tooltip: "backend", "frontend", ...
+    touched  pr.backend, pr.frontend or pr.frontendSrc: does the PR change that
+             part of the code?  (set by workflow 01; see ucsb-cs156/workflows#54)
 
   Uses published_reports, assigned in index.md: the paths of all published
   report pages, each one enclosed in "|".
