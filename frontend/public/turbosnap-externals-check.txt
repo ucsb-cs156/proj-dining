@@ -1,0 +1,1 @@
+Added only to check that a change under frontend/public/ makes Chromatic do a full build (ucsb-cs156/workflows#59). Not for merging.

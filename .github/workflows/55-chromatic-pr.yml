@@ -22,10 +22,5 @@ jobs:
     with:
       # false for pushes; the value of the checkbox for manual runs
       FULL_BUILD: ${{ inputs.full_build || false }}
-      # Files that are not imported by any story but affect how stories render.
-      # One glob per line, relative to the root of the repository.
-      EXTERNALS: |
-        frontend/public/**
-        frontend/vite.config.mjs
     secrets:
       CHROMATIC_PROJECT_TOKEN: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
