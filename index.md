@@ -1,4 +1,10 @@
-
+{% comment %}
+  The index page of every project repository's GitHub Pages site.  This is the
+  only copy: workflows 01 and 04 of ucsb-cs156/workflows publish this folder
+  (docs-index) to the gh-pages branch of the repository that calls them, so a
+  change here reaches every site the next time workflow 01 runs there.
+  125-test-docs-index-page.yml renders the page and checks its tables.
+{% endcomment %}
 <!-- markdownlint-disable MD033 MD041 -->
 <!-- disabling MD033 allows inline html -->
 <!-- disabling MD041 allows starting with something other than an H1 -->
