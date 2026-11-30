@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   call-chromatic-pr:
-    uses: ucsb-cs156/workflows/.github/workflows/55-chromatic-pr.yml@main
+    uses: ucsb-cs156/workflows/.github/workflows/55-chromatic-pr.yml@pc-59-turbosnap-default
     with:
       # false for pushes; the value of the checkbox for manual runs
       FULL_BUILD: ${{ inputs.full_build || false }}
