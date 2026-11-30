@@ -20,7 +20,7 @@ permissions:
 jobs:
   call-workflow-02:
     # Part 1: build every report for main and for each open PR
-    uses: ucsb-cs156/workflows/.github/workflows/02-gh-pages-rebuild.yml@pc-61-rebuild-current-run
+    uses: ucsb-cs156/workflows/.github/workflows/02-gh-pages-rebuild.yml@main
     with:
       JAVA_DISTRIBUTION: ${{ vars.JAVA_DISTRIBUTION || 'temurin' }}
       TIMEOUT_PITEST: 30
@@ -36,7 +36,7 @@ jobs:
     # other reports off the site; only a cancelled run publishes nothing.
     # The reset happens here, in the same commit.  See ucsb-cs156/workflows#61.
     if: ${{ !cancelled() }}
-    uses: ucsb-cs156/workflows/.github/workflows/04-gh-pages-rebuild-part-2.yml@pc-61-rebuild-current-run
+    uses: ucsb-cs156/workflows/.github/workflows/04-gh-pages-rebuild-part-2.yml@main
     with:
       JAVA_DISTRIBUTION: ${{ vars.JAVA_DISTRIBUTION || 'temurin' }}
       RESET_GH_PAGES: ${{ inputs.reset }}
