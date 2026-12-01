@@ -10,8 +10,8 @@ on:
     branches:
       - main
     paths:
-      - frontend/**
-      - .github/workflows/55-chromatic-pr.yml
+      # Switched off for this trial, so that it costs no Chromatic build.
+      - .github/workflows/never-matches
 
 permissions:
   contents: write

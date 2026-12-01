@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   call-backend-jacoco:
-    uses: ucsb-cs156/workflows/.github/workflows/12-backend-jacoco.yml@main
+    uses: ucsb-cs156/workflows/.github/workflows/12-backend-jacoco.yml@pc-86-jacoco-pass-fail-marks
     with:
       JAVA_DISTRIBUTION: ${{ vars.JAVA_DISTRIBUTION || 'temurin' }}
     secrets:

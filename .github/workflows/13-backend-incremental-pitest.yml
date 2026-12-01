@@ -21,7 +21,7 @@ permissions:
 
 jobs:
   call-backend-incremental-pitest:
-    uses: ucsb-cs156/workflows/.github/workflows/13-backend-incremental-pitest.yml@main
+    uses: ucsb-cs156/workflows/.github/workflows/13-backend-incremental-pitest.yml@pc-86-jacoco-pass-fail-marks
     with:
       JAVA_DISTRIBUTION: ${{ vars.JAVA_DISTRIBUTION || 'temurin' }}
     secrets:
@@ -30,7 +30,7 @@ jobs:
   call-backend-pitest:
     # Full (non-incremental) run; only starts once the faster incremental run has passed.
     needs: call-backend-incremental-pitest
-    uses: ucsb-cs156/workflows/.github/workflows/14-backend-pitest.yml@main
+    uses: ucsb-cs156/workflows/.github/workflows/14-backend-pitest.yml@pc-86-jacoco-pass-fail-marks
     with:
       JAVA_DISTRIBUTION: ${{ vars.JAVA_DISTRIBUTION || 'temurin' }}
     secrets:

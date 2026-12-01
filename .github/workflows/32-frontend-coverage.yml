@@ -15,6 +15,6 @@ permissions:
 
 jobs:
   call-frontend-coverage:
-    uses: ucsb-cs156/workflows/.github/workflows/32-frontend-coverage.yml@main
+    uses: ucsb-cs156/workflows/.github/workflows/32-frontend-coverage.yml@pc-86-jacoco-pass-fail-marks
     secrets:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

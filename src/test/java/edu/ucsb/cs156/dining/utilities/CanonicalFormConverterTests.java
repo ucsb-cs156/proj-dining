@@ -33,3 +33,5 @@ public class CanonicalFormConverterTests {
     assertFalse(CanonicalFormConverter.areEquivalentEmails("bar@ucsb.edu", "foo@ucsb.edu"));
   }
 }
+
+// Trial of ucsb-cs156/workflows#87, #88 and #89: this line makes the workflows run.
