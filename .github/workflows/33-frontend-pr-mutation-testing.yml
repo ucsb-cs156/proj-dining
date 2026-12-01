@@ -17,6 +17,6 @@ permissions:
 
 jobs:
   call-frontend-pr-mutation-testing:
-    uses: ucsb-cs156/workflows/.github/workflows/33-frontend-pr-mutation-testing.yml@main
+    uses: ucsb-cs156/workflows/.github/workflows/33-frontend-pr-mutation-testing.yml@pc-77-stryker-pass-fail-marks
     secrets:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

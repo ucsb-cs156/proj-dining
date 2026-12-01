@@ -80,3 +80,5 @@ describe("Aliases Utils", () => {
     });
   });
 });
+
+// Trial of ucsb-cs156/workflows#81: this line makes workflow 33 run Stryker on Aliases.jsx.
