@@ -11,7 +11,7 @@ describe("ReviewForm tests", () => {
     "ReviewForm-submit",
   ];
 
-  test("renders blank values correctly with no initial values passed in", () => {
+  test("renders default/blank values correctly with no initial values passed in", () => {
     render(<ReviewForm />);
 
     expect(screen.getByLabelText("Item Name")).toHaveValue("");
