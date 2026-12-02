@@ -11,6 +11,15 @@ describe("ReviewForm tests", () => {
     "ReviewForm-submit",
   ];
 
+  test("renders default/blank values correctly with no initial values passed in", () => {
+    render(<ReviewForm />);
+
+    expect(screen.getByLabelText("Item Name")).toHaveValue("");
+    expect(screen.getByLabelText("Item Name")).toBeDisabled();
+    expect(screen.getByLabelText("Comments")).toHaveValue("");
+    expect(screen.getByLabelText("Stars (1 to 5)")).toHaveValue("5");
+  });
+
   test("renders provided initial values and trims datetime-local seconds", () => {
     render(
       <ReviewForm
