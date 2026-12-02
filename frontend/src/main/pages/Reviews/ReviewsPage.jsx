@@ -44,6 +44,13 @@ export default function ReviewsPage() {
     ? capitalizeString(menuItems.diningCommonsCode)
     : "";
 
+  if (hasRole(currentUser, "ROLE_USER")) {
+    columns.push(
+      ButtonColumn("Review Item", "warning", reviewCallback, testid),
+    );
+    columns.push(ButtonColumn("All Reviews", "warning", viewCallback, testid));
+  }
+
   return (
     <BasicLayout>
       <div className="pt-2">
