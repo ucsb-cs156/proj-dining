@@ -6,6 +6,10 @@ on:
         description: "Full build: capture every story, not only those affected by recent changes"
         type: boolean
         default: false
+      force_rebuild:
+        description: "Force rebuild: build again even if Chromatic has already built this commit (can capture every story)"
+        type: boolean
+        default: false
   pull_request:
     branches:
       - main
@@ -15,6 +19,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: read # a manual run looks up the pull request of its branch
 
 jobs:
   call-chromatic-pr:
@@ -22,6 +27,7 @@ jobs:
     with:
       # false for pushes; the value of the checkbox for manual runs
       FULL_BUILD: ${{ inputs.full_build || false }}
+      FORCE_REBUILD: ${{ inputs.force_rebuild || false }}
       # Files that are not imported by any story but affect how stories render.
       # One glob per line, relative to the root of the repository.
       EXTERNALS: |
