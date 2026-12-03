@@ -2,4 +2,4 @@
 report_result: failed
 report_written: true
 ---
-{"result": "failed", "report_written": true, "commit": "5ad02e42325bd8913b6d40a9a71de21532ae408e", "run": "https://github.com/ucsb-cs156/proj-dining/actions/runs/47179133375"}
+{"result": "failed", "report_written": true, "commit": "43e784d5efdef98c724bf3db245810942e021cd4", "run": "https://github.com/ucsb-cs156/proj-dining/actions/runs/47181318214"}
