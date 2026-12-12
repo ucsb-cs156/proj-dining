@@ -28,6 +28,7 @@ import CommonsMealAveragesPage from "main/pages/Statistics/CommonsMealAveragesPa
 import { hasRole, useCurrentUser } from "main/utils/currentUser";
 
 import "bootstrap/dist/css/bootstrap.css";
+import "main/styles/theme.css";
 import "react-toastify/dist/ReactToastify.css";
 import MenuItemPage from "main/pages/MenuItem/MenuItemPage";
 
@@ -39,6 +40,7 @@ function App() {
       <Routes>
         <Route exact path="/" element={<HomePage />} />
         <Route exact path="/profile" element={<ProfilePage />} />
+        <Route exact path="/reviews/:itemid" element={<ReviewsPage />} />
         {hasRole(currentUser, "ROLE_ADMIN") && (
           <>
             <Route exact path="/admin/admins" element={<AdminsIndexPage />} />
@@ -65,8 +67,6 @@ function App() {
               path="/reviews/edit/:id"
               element={<EditReviewPage />}
             />
-
-            <Route exact path="/reviews/:itemid" element={<ReviewsPage />} />
 
             <Route exact path="/statistics" element={<StatisticsIndexPage />} />
             <Route
