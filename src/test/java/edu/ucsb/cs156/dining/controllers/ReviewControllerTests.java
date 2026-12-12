@@ -21,6 +21,7 @@ import edu.ucsb.cs156.dining.repositories.MenuItemRepository;
 import edu.ucsb.cs156.dining.repositories.ReviewRepository;
 import edu.ucsb.cs156.dining.repositories.UserRepository;
 import edu.ucsb.cs156.dining.services.CurrentUserService;
+import edu.ucsb.cs156.dining.services.ModeratorNotificationService;
 import edu.ucsb.cs156.dining.statuses.ModerationStatus;
 import edu.ucsb.cs156.dining.testconfig.TestConfig;
 import java.time.LocalDateTime;
@@ -30,6 +31,7 @@ import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.InOrder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -49,6 +51,8 @@ public class ReviewControllerTests extends ControllerTestCase {
   @MockBean UserRepository userRepository;
 
   @MockBean private MenuItemRepository menuItemRepository;
+
+  @MockBean private ModeratorNotificationService moderatorNotificationService;
 
   @Autowired private CurrentUserService currentUserService;
 
@@ -140,6 +144,12 @@ public class ReviewControllerTests extends ControllerTestCase {
     String responseJson = response.getResponse().getContentAsString();
 
     assertEquals(responseJson, jsonReview);
+
+    // A review with comments needs moderation, so moderators are emailed
+    // about the saved review, and only after it was saved.
+    InOrder inOrder = inOrder(reviewRepository, moderatorNotificationService);
+    inOrder.verify(reviewRepository).save(eq(review));
+    inOrder.verify(moderatorNotificationService, times(1)).notifyModerators(reviewReturn);
   }
 
   @WithMockUser(roles = {"USER"})
@@ -232,6 +242,9 @@ public class ReviewControllerTests extends ControllerTestCase {
     String responseJson = response.getResponse().getContentAsString();
 
     assertEquals(jsonReview, responseJson);
+
+    // No comments means auto-approved, so no email.
+    verify(moderatorNotificationService, never()).notifyModerators(any());
   }
 
   @WithMockUser(roles = {"USER"})
@@ -285,6 +298,9 @@ public class ReviewControllerTests extends ControllerTestCase {
     String responseJson = response.getResponse().getContentAsString();
 
     assertEquals(jsonReview, responseJson);
+
+    // No comments means auto-approved, so no email.
+    verify(moderatorNotificationService, never()).notifyModerators(any());
   }
 
   @WithMockUser(roles = {"USER"})
@@ -333,6 +349,9 @@ public class ReviewControllerTests extends ControllerTestCase {
     String responseJson = response.getResponse().getContentAsString();
     String reviewJson = mapper.writeValueAsString(reviewReturn);
     assertEquals(responseJson, reviewJson);
+
+    // No comments means auto-approved, so no email.
+    verify(moderatorNotificationService, never()).notifyModerators(any());
   }
 
   @WithMockUser(roles = {"ADMIN"})
@@ -1345,6 +1364,80 @@ public class ReviewControllerTests extends ControllerTestCase {
     mockMvc.perform(get("/api/reviews/5").with(csrf())).andExpect(status().isOk());
 
     verify(reviewRepository, times(1)).findById(5L);
+  }
+
+  @WithMockUser(roles = {"ADMIN"})
+  @Test
+  public void getReviewById_admin_without_other_roles_can_view_via_role_hierarchy()
+      throws Exception {
+    MenuItem item = MenuItem.builder().id(1L).build();
+
+    Review review =
+        Review.builder().id(5L).reviewer(User.builder().id(777L).build()).item(item).build();
+
+    when(reviewRepository.findById(5L)).thenReturn(Optional.of(review));
+
+    mockMvc.perform(get("/api/reviews/5").with(csrf())).andExpect(status().isOk());
+
+    verify(reviewRepository, times(1)).findById(5L);
+  }
+
+  @WithMockUser(roles = {"USER"})
+  @Test
+  public void regular_user_cannot_moderate_a_review() throws Exception {
+    mockMvc
+        .perform(
+            put("/api/reviews/moderate")
+                .param("id", "1")
+                .param("status", "APPROVED")
+                .param("moderatorComments", "acceptable")
+                .with(csrf()))
+        .andExpect(status().isForbidden());
+
+    verify(reviewRepository, times(0)).findById(any());
+    verify(reviewRepository, times(0)).save(any());
+  }
+
+  @WithMockUser(roles = {"USER"})
+  @Test
+  public void regular_user_cannot_get_needs_moderation() throws Exception {
+    mockMvc
+        .perform(get("/api/reviews/needsmoderation").with(csrf()))
+        .andExpect(status().isForbidden());
+
+    verify(reviewRepository, times(0)).findByStatus(any());
+  }
+
+  @WithMockUser(roles = {"MODERATOR"})
+  @Test
+  public void moderator_cannot_delete_another_users_review() throws Exception {
+    MenuItem item = MenuItem.builder().id(1L).build();
+    Review review =
+        Review.builder().id(1L).reviewer(User.builder().id(2L).build()).item(item).build();
+
+    when(reviewRepository.findById(eq(1L))).thenReturn(Optional.of(review));
+
+    mockMvc
+        .perform(delete("/api/reviews/reviewer").param("id", "1").with(csrf()))
+        .andExpect(status().isForbidden());
+
+    verify(reviewRepository, times(0)).delete(any());
+  }
+
+  @WithMockUser(roles = {"ADMIN"})
+  @Test
+  public void admin_without_other_roles_can_delete_another_users_review() throws Exception {
+    MenuItem item = MenuItem.builder().id(1L).build();
+    Review review =
+        Review.builder().id(1L).reviewer(User.builder().id(2L).build()).item(item).build();
+
+    when(reviewRepository.findById(eq(1L))).thenReturn(Optional.of(review));
+
+    mockMvc
+        .perform(delete("/api/reviews/reviewer").param("id", "1").with(csrf()))
+        .andExpect(status().isOk());
+
+    verify(reviewRepository, times(1)).delete(eq(review));
   }
 
   @WithMockUser(roles = {"USER"})
