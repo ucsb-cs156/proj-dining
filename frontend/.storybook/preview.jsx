@@ -11,12 +11,9 @@ import {withRouter} from "storybook-addon-remix-react-router";
 
 const queryClient = new QueryClient();
 
-const currentUrl = window.location.href;
-const isLocalhost = currentUrl.startsWith("http://localhost:6006/");
-const mockServiceWorkerUrl = isLocalhost ? "mockServiceWorker.js" : "https://" + window.location.hostname + "/mockServiceWorker.js";
-
-// Set up MSW with a custom service worker URL (needed when Storybook is
-// deployed somewhere other than localhost, e.g. GitHub Pages / Chromatic)
+// Set up MSW with our own address for the service worker.
+// It is relative, because on GitHub Pages the Storybook is in a subfolder of the site, and
+// so is the service worker.
 
 const mswWorkerSetup = async () => {
   const worker = setupWorker();
@@ -24,7 +21,7 @@ const mswWorkerSetup = async () => {
     quiet: true,
     onUnhandledRequest: "bypass",
     serviceWorker: {
-      url: mockServiceWorkerUrl,
+      url: "./mockServiceWorker.js",
     },
   });
   return worker;
