@@ -38,10 +38,12 @@ export default function MenuItemSearch() {
   return (
     <AsyncTypeahead
       id="menu-item-search"
-      className="me-3"
+      className="me-xl-3"
       inputProps={{ "data-testid": "MenuItemSearch-input" }}
       isLoading={isLoading}
       minLength={2}
+      // Taller than the default of 300px, but still short enough for small windows
+      maxHeight="min(24rem, 50vh)"
       onSearch={handleSearch}
       onChange={handleChange}
       options={options}
