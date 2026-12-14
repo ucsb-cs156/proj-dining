@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-DkW27tQK.js";function t(e,n){return t=Object.setPrototypeOf?Object.setPrototypeOf.bind():function(e,t){return e.__proto__=t,e},t(e,n)}function n(){return(n=e((()=>{})))()}function r(e,n){e.prototype=Object.create(n.prototype),e.prototype.constructor=e,t(e,n)}function i(){return(i=e((()=>{})))()}export{n as i,i as n,t as r,r as t};

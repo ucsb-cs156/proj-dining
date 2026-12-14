@@ -1,0 +1,3 @@
+import{n as e}from"./rolldown-runtime-DkW27tQK.js";import{t}from"./react-B6tGW3fj.js";import{t as n}from"./jsx-runtime-ATHzeHXA.js";import{n as r,t as i}from"./RoleEmailDeleteModal-BZUp9HL8.js";var a,o,s,c,l,u;function d(){return(d=e((()=>{t(),r(),a=n(),{fn:o}=__STORYBOOK_MODULE_TEST__,s={title:`components/Users/RoleEmailDeleteModal`,component:i},c=e=>(0,a.jsx)(i,{...e}),l=c.bind({}),l.args={show:!0,email:`admin1@ucsb.edu`,onHide:o(),onConfirm:o()},u=[`Default`],l.parameters={...l.parameters,docs:{...l.parameters?.docs,source:{originalSource:`args => {
+  return <RoleEmailDeleteModal {...args} />;
+}`,...l.parameters?.docs?.source}}}})))()}d();export{l as Default,u as __namedExportsOrder,s as default};

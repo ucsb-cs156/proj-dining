@@ -1,0 +1,5 @@
+import{n as e}from"./rolldown-runtime-DkW27tQK.js";import{t}from"./jsx-runtime-ATHzeHXA.js";import{n,t as r}from"./systemInfoFixtures-CXDvk_kF.js";import{n as i,t as a}from"./Footer-CX6VmnT8.js";var o,s,c,l,u,d;function f(){return(f=e((()=>{r(),i(),o=t(),s={title:`components/Nav/Footer`,component:a,parameters:{layout:`fullscreen`},tags:[`autodocs`],argTypes:{},args:{}},c=e=>(0,o.jsx)(a,{...e}),l=c.bind({}),l.args={systemInfo:n.showingNeither},u=c.bind({}),u.args={systemInfo:n.showingFeedbackUrl},d=[`Default`,`WithFeedbackButton`],l.parameters={...l.parameters,docs:{...l.parameters?.docs,source:{originalSource:`args => {
+  return <Footer {...args} />;
+}`,...l.parameters?.docs?.source}}},u.parameters={...u.parameters,docs:{...u.parameters?.docs,source:{originalSource:`args => {
+  return <Footer {...args} />;
+}`,...u.parameters?.docs?.source}}}})))()}f();export{l as Default,u as WithFeedbackButton,d as __namedExportsOrder,s as default};
