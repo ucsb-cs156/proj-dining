@@ -1,0 +1,23 @@
+name: "41-integration: Integration tests"
+
+# Runs the integration tests, including those that drive a browser with Playwright.
+#
+# This is a thin wrapper around the reusable workflow in ucsb-cs156/workflows;
+# see https://github.com/ucsb-cs156/workflows/blob/main/.github/workflows/41-integration.yml
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: [src/**, pom.xml, lombok.config, .github/workflows/41-integration.yml]
+  push:
+    branches: [main]
+    paths: [src/**, pom.xml, lombok.config, .github/workflows/41-integration.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    uses: ucsb-cs156/workflows/.github/workflows/41-integration.yml@main
+    with:
+      JAVA_DISTRIBUTION: ${{ vars.JAVA_DISTRIBUTION || 'temurin' }}
