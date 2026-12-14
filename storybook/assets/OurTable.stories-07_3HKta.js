@@ -1,3 +1,0 @@
-import{n as e}from"./rolldown-runtime-DkW27tQK.js";import{t}from"./jsx-runtime-ATHzeHXA.js";import{n,r}from"./OurTable-qzNnn5Uo.js";var i,a,o,s,c;function l(){return(l=e((()=>{r(),i=t(),a={title:`components/OurTable`,component:n},o=e=>(0,i.jsx)(n,{...e}),s=o.bind({}),s.args={columns:[{Header:`Column 1`,accessor:`col1`},{Header:`Column 2`,accessor:`col2`}],data:[{col1:`Hello`,col2:`World`},{col1:`react-table`,col2:`rocks`},{col1:`whatever`,col2:`you want`}]},c=[`Sample`],s.parameters={...s.parameters,docs:{...s.parameters?.docs,source:{originalSource:`args => {
-  return <OurTable {...args} />;
-}`,...s.parameters?.docs?.source}}}})))()}l();export{s as Sample,c as __namedExportsOrder,a as default};

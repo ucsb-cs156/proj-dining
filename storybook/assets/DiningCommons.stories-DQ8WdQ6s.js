@@ -1,7 +1,0 @@
-import{n as e}from"./rolldown-runtime-DkW27tQK.js";import{t}from"./react-B6tGW3fj.js";import{t as n}from"./jsx-runtime-ATHzeHXA.js";import{i as r,n as i,r as a,t as o}from"./diningCommonsFixtures-Cba_FOqI.js";var s,c,l,u,d,f,p,m;function h(){return(h=e((()=>{t(),r(),i(),s=n(),c={title:`components/DiningCommons/DiningCommonsTable`,component:a},l=e=>(0,s.jsx)(a,{...e}),u=l.bind({}),d=new Date(`2025-03-11`).toISOString().split(`T`)[0],u.args={commons:[],date:d},f=l.bind({}),f.args={commons:o.fourCommons,date:d},p=l.bind({}),p.args={commons:o.fourCommons,date:d},m=[`Empty`,`ThreeItemsOrdinaryUser`,`ThreeItemsAdminUser`],u.parameters={...u.parameters,docs:{...u.parameters?.docs,source:{originalSource:`args => {
-  return <DiningCommonsTable {...args} />;
-}`,...u.parameters?.docs?.source}}},f.parameters={...f.parameters,docs:{...f.parameters?.docs,source:{originalSource:`args => {
-  return <DiningCommonsTable {...args} />;
-}`,...f.parameters?.docs?.source}}},p.parameters={...p.parameters,docs:{...p.parameters?.docs,source:{originalSource:`args => {
-  return <DiningCommonsTable {...args} />;
-}`,...p.parameters?.docs?.source}}}})))()}h();export{u as Empty,p as ThreeItemsAdminUser,f as ThreeItemsOrdinaryUser,m as __namedExportsOrder,c as default};
