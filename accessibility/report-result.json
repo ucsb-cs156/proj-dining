@@ -1,6 +1,6 @@
 ---
 report_result: passed
 report_written: true
-report_score: 0
+report_score: 60
 ---
-{"result": "passed", "report_written": true, "score": 0, "commit": "37a43a87446a156b90df118f4ef75bc6ce0e2d13", "run": "https://github.com/ucsb-cs156/proj-dining/actions/runs/49182892128"}
+{"result": "passed", "report_written": true, "score": 60, "commit": "25739068ae8f7d7b55303a741ef1b30472069ed8", "run": "https://github.com/ucsb-cs156/proj-dining/actions/runs/49209643776"}
