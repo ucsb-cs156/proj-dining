@@ -9,7 +9,7 @@ proj-dining,edu.ucsb.cs156.dining.controllers,DiningCommonsController,0,13,0,0,0
 proj-dining,edu.ucsb.cs156.dining.controllers,AdminController.AdminDTO,0,18,0,0,0,3,0,2,0,2
 proj-dining,edu.ucsb.cs156.dining.controllers,UsersController,0,168,0,8,0,37,0,13,0,9
 proj-dining,edu.ucsb.cs156.dining.controllers,CSRFController,0,5,0,0,0,2,0,2,0,2
-proj-dining,edu.ucsb.cs156.dining.controllers,StatisticsController,0,729,0,64,0,167,0,51,0,18
+proj-dining,edu.ucsb.cs156.dining.controllers,StatisticsController,0,762,0,68,0,177,0,55,0,20
 proj-dining,edu.ucsb.cs156.dining.controllers,JobsController,0,21,0,0,0,4,0,3,0,3
 proj-dining,edu.ucsb.cs156.dining.controllers,UserInfoController,0,46,0,4,0,8,0,4,0,2
 proj-dining,edu.ucsb.cs156.dining.controllers,SystemInfoController,0,7,0,0,0,2,0,2,0,2
