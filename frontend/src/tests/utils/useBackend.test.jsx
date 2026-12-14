@@ -137,7 +137,7 @@ describe("utils/useBackend tests", () => {
         { wrapper },
       );
 
-      await waitFor(() => result.current.isError);
+      await waitFor(() => expect(result.current.isError).toBe(true));
 
       expect(result.current.data).toEqual(["initialData"]);
       await waitFor(() => expect(console.error).toHaveBeenCalled());

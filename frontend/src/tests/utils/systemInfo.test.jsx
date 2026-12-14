@@ -43,7 +43,7 @@ describe("utils/systemInfo tests", () => {
         .reply(200, systemInfoFixtures.showingNeither);
 
       const { result } = renderHook(() => useSystemInfo(), { wrapper });
-      await waitFor(() => result.current.isSuccess);
+      expect(result.current.isSuccess).toBe(true);
 
       expect(result.current.data).toEqual({
         initialData: true,
@@ -93,7 +93,7 @@ describe("utils/systemInfo tests", () => {
       const restoreConsole = mockConsole();
       const { result } = renderHook(() => useSystemInfo(), { wrapper });
 
-      await waitFor(() => result.current.isFetched);
+      await waitFor(() => expect(result.current.isFetched).toBe(true));
       expect(console.error).toHaveBeenCalled();
       const errorMessage = console.error.mock.calls[0][0];
       expect(errorMessage).toMatch(/Error invoking axios.get:/);
