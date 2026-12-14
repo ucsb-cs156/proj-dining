@@ -1,0 +1,7 @@
+import{n as e}from"./rolldown-runtime-DkW27tQK.js";import{t}from"./react-B6tGW3fj.js";import{t as n}from"./jsx-runtime-ATHzeHXA.js";import{n as r,t as i}from"./RoleEmailAddModal-D9e82LNU.js";var a,o,s,c,l,u,d,f;function p(){return(p=e((()=>{t(),r(),a=n(),{fn:o}=__STORYBOOK_MODULE_TEST__,s={title:`components/Users/RoleEmailAddModal`,component:i},c=e=>(0,a.jsx)(i,{...e}),l=c.bind({}),l.args={show:!0,onHide:o(),onSubmitEmail:o()},u=c.bind({}),u.args={show:!0,onHide:o(),onSubmitEmail:o(),title:`Add Moderator`,buttonLabel:`Add`},d=c.bind({}),d.args={show:!0,onHide:o(),onSubmitEmail:o(),title:`Add Admin`,buttonLabel:`Add`,serverError:`admin1@ucsb.edu is already an admin`},f=[`Default`,`AddModerator`,`WithServerError`],l.parameters={...l.parameters,docs:{...l.parameters?.docs,source:{originalSource:`args => {
+  return <RoleEmailAddModal {...args} />;
+}`,...l.parameters?.docs?.source}}},u.parameters={...u.parameters,docs:{...u.parameters?.docs,source:{originalSource:`args => {
+  return <RoleEmailAddModal {...args} />;
+}`,...u.parameters?.docs?.source}}},d.parameters={...d.parameters,docs:{...d.parameters?.docs,source:{originalSource:`args => {
+  return <RoleEmailAddModal {...args} />;
+}`,...d.parameters?.docs?.source}}}})))()}p();export{u as AddModerator,l as Default,d as WithServerError,f as __namedExportsOrder,s as default};
