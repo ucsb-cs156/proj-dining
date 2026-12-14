@@ -28,6 +28,11 @@ jobs:
 
       - name: Copy issues
         run: |
+          # gh ignores an empty label, and would list every open issue
+          if [ -z "$TAG" ]; then
+            echo "ERROR: the variable QXX is not set, so there is no label to select issues with" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
           numbers=$(gh issue list --repo "$STARTER_REPO" -s open -l "$TAG" --limit 1000 --json number --jq '.[].number')
           echo "Issues to copy: $numbers"
           if [ -z "$numbers" ]; then
