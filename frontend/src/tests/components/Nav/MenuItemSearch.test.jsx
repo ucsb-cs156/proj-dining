@@ -57,7 +57,10 @@ describe("MenuItemSearch tests", () => {
     expect(input).toHaveAttribute("placeholder", "Search menu items...");
     expect(screen.queryByText("Loading...")).not.toBeInTheDocument();
 
-    await userEvent.type(input, "chick");
+    // Paste instead of typing: on a slow machine, a pause between keystrokes
+    // would also start a search for part of the word
+    await userEvent.click(input);
+    await userEvent.paste("chick");
 
     const first = await screen.findByTestId("MenuItemSearch-option-11");
     expect(first).toHaveTextContent("Chicken Tenders");

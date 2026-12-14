@@ -35,7 +35,7 @@ describe("utils/currentUser tests", () => {
       const restoreConsole = mockConsole();
 
       const { result } = renderHook(() => useCurrentUser(), { wrapper });
-      await waitFor(() => result.current.isSuccess);
+      expect(result.current.isSuccess).toBe(true);
 
       expect(result.current.data).toEqual({
         loggedIn: false,
@@ -72,14 +72,18 @@ describe("utils/currentUser tests", () => {
 
       const { result } = renderHook(() => useCurrentUser(), { wrapper });
 
-      await waitFor(() => result.current.isFetched);
+      await waitFor(() => expect(result.current.isFetched).toBe(true));
 
       expect(result.current.data).toEqual(currentUserFixtures.userOnly);
       queryClient.clear();
     });
 
     test("useCurrentUser when API unreachable", async () => {
-      const queryClient = new QueryClient();
+      const queryClient = new QueryClient({
+        // Without this, isFetched stays false until react-query's retries,
+        // which take several seconds, are used up
+        defaultOptions: { queries: { retry: false } },
+      });
       const wrapper = ({ children }) => (
         <QueryClientProvider client={queryClient}>
           {children}
@@ -92,7 +96,7 @@ describe("utils/currentUser tests", () => {
       const restoreConsole = mockConsole();
       const { result } = renderHook(() => useCurrentUser(), { wrapper });
 
-      await waitFor(() => result.current.isFetched);
+      await waitFor(() => expect(result.current.isFetched).toBe(true));
       expect(console.error).toHaveBeenCalled();
       const errorMessage = console.error.mock.calls[0][0];
       expect(errorMessage).toMatch(/Error invoking axios.get:/);
@@ -121,7 +125,7 @@ describe("utils/currentUser tests", () => {
       const restoreConsole = mockConsole();
       const { result } = renderHook(() => useCurrentUser(), { wrapper });
 
-      await waitFor(() => result.current.isFetched);
+      await waitFor(() => expect(result.current.isFetched).toBe(true));
       expect(console.error).toHaveBeenCalled();
       const errorMessage = console.error.mock.calls[0][0];
       expect(errorMessage).toMatch(/Error getting roles: /);
