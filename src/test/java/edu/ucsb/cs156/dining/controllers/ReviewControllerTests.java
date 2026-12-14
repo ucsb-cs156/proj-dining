@@ -174,6 +174,43 @@ public class ReviewControllerTests extends ControllerTestCase {
         .andExpect(status().isBadRequest());
   }
 
+  @WithMockUser(roles = {"USER"})
+  @Test
+  public void postReview_rejects_comments_over_255_characters() throws Exception {
+    mockMvc
+        .perform(
+            post("/api/reviews/post")
+                .param("itemId", "1")
+                .param("reviewerComments", "a".repeat(256))
+                .param("itemsStars", "3")
+                .param("dateItemServed", "2021-12-12T08:08:08")
+                .with(csrf()))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.error").value("Comments must be at most 255 characters."));
+
+    verify(reviewRepository, never()).save(any());
+    verify(moderatorNotificationService, never()).notifyModerators(any());
+  }
+
+  @WithMockUser(roles = {"USER"})
+  @Test
+  public void postReview_accepts_comments_of_exactly_255_characters() throws Exception {
+    String comments = "a".repeat(255);
+    when(reviewRepository.save(any(Review.class)))
+        .thenAnswer(invocation -> invocation.getArgument(0));
+
+    mockMvc
+        .perform(
+            post("/api/reviews/post")
+                .param("itemId", "1")
+                .param("reviewerComments", comments)
+                .param("itemsStars", "3")
+                .param("dateItemServed", "2021-12-12T08:08:08")
+                .with(csrf()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.reviewerComments").value(comments));
+  }
+
   // Test valid input at boundaries
   @WithMockUser(roles = {"USER"})
   @Test
@@ -608,6 +645,39 @@ public class ReviewControllerTests extends ControllerTestCase {
                 .with(csrf()))
         .andExpect(status().isBadRequest())
         .andReturn();
+  }
+
+  @WithMockUser(roles = {"USER"})
+  @Test
+  public void editReview_rejects_comments_over_255_characters() throws Exception {
+    Review review =
+        Review.builder()
+            .id(1L)
+            .reviewer(currentUserService.getUser())
+            .item(MenuItem.builder().id(1L).build())
+            .dateItemServed(LocalDateTime.of(2021, 12, 12, 1, 3))
+            .build();
+    when(reviewRepository.findById(eq(1L))).thenReturn(Optional.of(review));
+
+    EditedReview tooLong =
+        EditedReview.builder()
+            .reviewerComments("a".repeat(256))
+            .dateItemServed(LocalDateTime.of(2022, 1, 1, 0, 0))
+            .itemStars(3L)
+            .build();
+
+    mockMvc
+        .perform(
+            put("/api/reviews/reviewer")
+                .param("id", "1")
+                .contentType(MediaType.APPLICATION_JSON)
+                .characterEncoding("utf-8")
+                .content(mapper.writeValueAsString(tooLong))
+                .with(csrf()))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.error").value("Comments must be at most 255 characters."));
+
+    verify(reviewRepository, never()).save(any());
   }
 
   @WithMockUser(roles = {"USER"})

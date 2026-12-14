@@ -44,8 +44,18 @@ import org.springframework.web.bind.annotation.RestController;
 @Slf4j
 public class ReviewController extends ApiController {
 
+  /** The longest comment that fits in the REVIEWER_COMMENTS column, which is a VARCHAR(255). */
+  static final int MAX_REVIEWER_COMMENTS_LENGTH = 255;
+
   private boolean hasReviewerComments(String reviewerComments) {
     return reviewerComments != null && !reviewerComments.trim().isEmpty();
+  }
+
+  private void checkReviewerCommentsLength(String reviewerComments) {
+    if (reviewerComments.length() > MAX_REVIEWER_COMMENTS_LENGTH) {
+      throw new IllegalArgumentException(
+          "Comments must be at most %d characters.".formatted(MAX_REVIEWER_COMMENTS_LENGTH));
+    }
   }
 
   @ExceptionHandler(IllegalArgumentException.class)
@@ -136,6 +146,7 @@ public class ReviewController extends ApiController {
     review.setDateItemServed(dateItemServed);
 
     if (hasReviewerComments(reviewerComments)) {
+      checkReviewerCommentsLength(reviewerComments);
       review.setReviewerComments(reviewerComments);
     } else {
       review.setStatus(ModerationStatus.APPROVED);
@@ -204,6 +215,7 @@ public class ReviewController extends ApiController {
     }
 
     if (hasReviewerComments(incoming.getReviewerComments())) {
+      checkReviewerCommentsLength(incoming.getReviewerComments());
       oldReview.setReviewerComments(incoming.getReviewerComments());
       oldReview.setStatus(ModerationStatus.AWAITING_REVIEW);
     } else {

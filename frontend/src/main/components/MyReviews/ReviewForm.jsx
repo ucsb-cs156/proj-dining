@@ -62,8 +62,14 @@ export default function ReviewForm({
           id="review-comments"
           as="textarea"
           rows={3}
-          {...register("reviewerComments")}
+          isInvalid={Boolean(errors.reviewerComments)}
+          {...register("reviewerComments", {
+            maxLength: { value: 255, message: "Max length 255 characters." },
+          })}
         />
+        <Form.Control.Feedback type="invalid">
+          {errors.reviewerComments?.message}
+        </Form.Control.Feedback>
       </Form.Group>
 
       <Form.Group className="mb-3">
