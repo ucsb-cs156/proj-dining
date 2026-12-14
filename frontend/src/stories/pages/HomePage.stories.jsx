@@ -1,6 +1,7 @@
 import { apiCurrentUserFixtures } from "fixtures/currentUserFixtures";
 import { systemInfoFixtures } from "fixtures/systemInfoFixtures";
 import { http, HttpResponse } from "msw";
+import MockDate from "mockdate";
 
 import HomePage from "main/pages/HomePage";
 import { diningCommonsFixtures } from "../../fixtures/diningCommonsFixtures";
@@ -8,6 +9,11 @@ import { diningCommonsFixtures } from "../../fixtures/diningCommonsFixtures";
 export default {
   title: "pages/HomePage",
   component: HomePage,
+  // The page starts with today's date, so freeze it: otherwise the story changes every day
+  beforeEach: () => {
+    MockDate.set("2026-10-01T12:00:00");
+    return () => MockDate.reset();
+  },
 };
 
 const Template = () => <HomePage />;
