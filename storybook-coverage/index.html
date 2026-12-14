@@ -14,21 +14,22 @@ tbody tr:nth-child(even) { background: #f7f7f7; }
 code { font-size: 0.95em; }
 .ok { color: #1a7f37; }
 .missing { color: #b35900; }
+.below { color: #b30000; font-weight: bold; }
 .meta { color: #555; font-size: 0.9em; }
 </style>
 </head>
 <body>
 <h1>Storybook coverage report for ucsb-cs156/proj-dining (main)</h1>
-<p class="meta">Generated 2026-12-03 19:07 UTC by <a href="https://github.com/ucsb-cs156/proj-dining/actions/runs/47181318214">this GitHub Actions run</a>. A component is covered when a story with the same relative path exists under the stories directory (one-to-one mirroring convention).</p>
-<p><strong>Overall: 11 of 41 components have a story (26.8%). Missing: 30.</strong></p>
+<p class="meta">Generated 2026-12-14 00:07 UTC by <a href="https://github.com/ucsb-cs156/proj-dining/actions/runs/49182892143">this GitHub Actions run</a>. A component is covered when a story with the same relative path exists under the stories directory (one-to-one mirroring convention).</p>
+<p><strong>Overall: 17 of 43 components have a story (39.5%). Missing: 26.</strong></p>
 <table>
 <thead><tr><th>Directory</th><th>Covered</th><th>Missing</th><th>Coverage</th></tr></thead>
 <tbody>
-<tr><td><code>frontend/src/main/components</code></td><td class="num">6</td><td class="num">15</td><td class="num">28.6%</td></tr>
-<tr><td><code>frontend/src/main/pages</code></td><td class="num">5</td><td class="num">15</td><td class="num">25.0%</td></tr>
+<tr><td><code>frontend/src/main/components</code></td><td class="num">10</td><td class="num">13</td><td class="num">43.5%</td></tr>
+<tr><td><code>frontend/src/main/pages</code></td><td class="num">7</td><td class="num">13</td><td class="num">35.0%</td></tr>
 </tbody></table>
 <h2>main/components</h2>
-<h3 class="missing">Missing stories (15)</h3>
+<h3 class="missing">Missing stories (13)</h3>
 <table>
 <thead><tr><th>Component</th><th>Expected story</th></tr></thead>
 <tbody>
@@ -37,15 +38,13 @@ code { font-size: 0.95em; }
 <tr><td><code>frontend/src/main/components/Moderation/ModerationModal.jsx</code></td><td><code>frontend/src/stories/components/Moderation/ModerationModal.stories.jsx</code></td></tr>
 <tr><td><code>frontend/src/main/components/MyReviews/ReviewForm.jsx</code></td><td><code>frontend/src/stories/components/MyReviews/ReviewForm.stories.jsx</code></td></tr>
 <tr><td><code>frontend/src/main/components/Nav/AppNavbarLocalhost.jsx</code></td><td><code>frontend/src/stories/components/Nav/AppNavbarLocalhost.stories.jsx</code></td></tr>
+<tr><td><code>frontend/src/main/components/Nav/MenuItemSearch.jsx</code></td><td><code>frontend/src/stories/components/Nav/MenuItemSearch.stories.jsx</code></td></tr>
 <tr><td><code>frontend/src/main/components/Profile/RoleBadge.jsx</code></td><td><code>frontend/src/stories/components/Profile/RoleBadge.stories.jsx</code></td></tr>
 <tr><td><code>frontend/src/main/components/Statistics/CommonsAveragesOverTimeTable.jsx</code></td><td><code>frontend/src/stories/components/Statistics/CommonsAveragesOverTimeTable.stories.jsx</code></td></tr>
 <tr><td><code>frontend/src/main/components/Statistics/CommonsAveragesTable.jsx</code></td><td><code>frontend/src/stories/components/Statistics/CommonsAveragesTable.stories.jsx</code></td></tr>
 <tr><td><code>frontend/src/main/components/Statistics/CommonsMealAveragesSection.jsx</code></td><td><code>frontend/src/stories/components/Statistics/CommonsMealAveragesSection.stories.jsx</code></td></tr>
 <tr><td><code>frontend/src/main/components/Statistics/CommonsMealAveragesTable.jsx</code></td><td><code>frontend/src/stories/components/Statistics/CommonsMealAveragesTable.stories.jsx</code></td></tr>
 <tr><td><code>frontend/src/main/components/Statistics/ItemStatisticsTable.jsx</code></td><td><code>frontend/src/stories/components/Statistics/ItemStatisticsTable.stories.jsx</code></td></tr>
-<tr><td><code>frontend/src/main/components/Users/RoleEmailAddModal.jsx</code></td><td><code>frontend/src/stories/components/Users/RoleEmailAddModal.stories.jsx</code></td></tr>
-<tr><td><code>frontend/src/main/components/Users/RoleEmailDeleteModal.jsx</code></td><td><code>frontend/src/stories/components/Users/RoleEmailDeleteModal.stories.jsx</code></td></tr>
-<tr><td><code>frontend/src/main/components/Users/RoleEmailTable.jsx</code></td><td><code>frontend/src/stories/components/Users/RoleEmailTable.stories.jsx</code></td></tr>
 <tr><td><code>frontend/src/main/components/Users/UsersTable.jsx</code></td><td><code>frontend/src/stories/components/Users/UsersTable.stories.jsx</code></td></tr>
 </tbody></table>
 <h3>Stories with no matching component (3)</h3>
@@ -56,12 +55,10 @@ code { font-size: 0.95em; }
 <li><code>frontend/src/stories/components/MyReviews/ReviewsForm.stories.*</code></li>
 </ul>
 <h2>main/pages</h2>
-<h3 class="missing">Missing stories (15)</h3>
+<h3 class="missing">Missing stories (13)</h3>
 <table>
 <thead><tr><th>Component</th><th>Expected story</th></tr></thead>
 <tbody>
-<tr><td><code>frontend/src/main/pages/Admin/AdminsIndexPage.jsx</code></td><td><code>frontend/src/stories/pages/Admin/AdminsIndexPage.stories.jsx</code></td></tr>
-<tr><td><code>frontend/src/main/pages/Admin/ModeratorsIndexPage.jsx</code></td><td><code>frontend/src/stories/pages/Admin/ModeratorsIndexPage.stories.jsx</code></td></tr>
 <tr><td><code>frontend/src/main/pages/Admin/UsersIndexPage.jsx</code></td><td><code>frontend/src/stories/pages/Admin/UsersIndexPage.stories.jsx</code></td></tr>
 <tr><td><code>frontend/src/main/pages/DeveloperPage.jsx</code></td><td><code>frontend/src/stories/pages/DeveloperPage.stories.jsx</code></td></tr>
 <tr><td><code>frontend/src/main/pages/ModerateAliasesPage.jsx</code></td><td><code>frontend/src/stories/pages/ModerateAliasesPage.stories.jsx</code></td></tr>
