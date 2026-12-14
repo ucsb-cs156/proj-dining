@@ -13,6 +13,7 @@ export default function ModerationModal({
   const title = status === "APPROVED" ? "Approve Review" : "Reject Review";
   const actionText = status === "APPROVED" ? "Approve" : "Reject";
   const actionVerb = status === "APPROVED" ? "approving" : "rejecting";
+  const isTooLong = moderatorComments.length > 255;
 
   return (
     <Modal show={show} onHide={onHide} centered>
@@ -29,8 +30,12 @@ export default function ModerationModal({
             value={moderatorComments}
             onChange={(e) => onModeratorCommentsChange(e.target.value)}
             placeholder="Enter your moderator comments here"
+            isInvalid={isTooLong}
             data-testid="moderation-modal-comments"
           />
+          <Form.Control.Feedback type="invalid">
+            {isTooLong && "Max length 255 characters."}
+          </Form.Control.Feedback>
         </Form.Group>
         {review && (
           <div className="mt-3">
@@ -47,7 +52,7 @@ export default function ModerationModal({
         <Button
           variant={status === "APPROVED" ? "primary" : "danger"}
           onClick={onSubmit}
-          disabled={!moderatorComments.trim()}
+          disabled={!moderatorComments.trim() || isTooLong}
           data-testid="moderation-modal-submit"
         >
           {actionText}
