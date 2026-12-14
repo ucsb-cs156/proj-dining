@@ -11,6 +11,14 @@ export default {
 
 const Template = () => <ProfilePage />;
 
+// A plain picture instead of the photo on Google's server, which does not always answer
+const profilePicture = http.get("https://lh3.googleusercontent.com/*", () => {
+  return new HttpResponse(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" fill="#6c757d"/></svg>',
+    { headers: { "Content-Type": "image/svg+xml" } },
+  );
+});
+
 export const RegularUser = Template.bind({});
 RegularUser.parameters = {
   msw: {
@@ -21,6 +29,7 @@ RegularUser.parameters = {
       http.get("/api/systemInfo", () => {
         return HttpResponse.json(systemInfoFixtures.showingNeither);
       }),
+      profilePicture,
     ],
   },
 };
@@ -35,6 +44,7 @@ AdminUser.parameters = {
       http.get("/api/systemInfo", () => {
         return HttpResponse.json(systemInfoFixtures.showingBoth);
       }),
+      profilePicture,
     ],
   },
 };
