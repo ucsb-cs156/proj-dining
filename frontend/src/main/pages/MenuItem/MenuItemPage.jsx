@@ -3,13 +3,7 @@ import { useBackend } from "main/utils/useBackend";
 import BasicLayout from "main/layouts/BasicLayout/BasicLayout";
 import MenuItemTable from "main/components/MenuItem/MenuItemTable";
 import { useParams } from "react-router";
-
-// Converts a dining commons code to its name: "de-la-guerra" -> "De La Guerra"
-const formatCommons = (slug) =>
-  slug
-    .split("-")
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(" ");
+import { diningCommonsName } from "main/utils/diningCommonsNames";
 
 // Converts a date string to its full readable form: "2026-11-14" -> "Saturday, November 14, 2026"
 const formatDate = (dateStr) => {
@@ -45,7 +39,9 @@ export default function MenuItemPage() {
 
   return (
     <BasicLayout>
-      <h2 data-testid="MenuItemPage-title">{formatCommons(diningCommons)}</h2>
+      <h2 data-testid="MenuItemPage-title">
+        {diningCommonsName(diningCommons)}
+      </h2>
       <h3 className="h4" data-testid="MenuItemPage-subtitle">
         {mealName} · {formatDate(date)}
       </h3>
