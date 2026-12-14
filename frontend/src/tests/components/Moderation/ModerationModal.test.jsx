@@ -8,7 +8,7 @@ const review = {
 };
 
 describe("ModerationModal tests", () => {
-  test("renders approve modal with review details and disabled submit when comments are empty", () => {
+  test("renders approve modal with review details, and allows approving without comments", () => {
     const onHide = vi.fn();
     const onModeratorCommentsChange = vi.fn();
     const onSubmit = vi.fn();
@@ -27,14 +27,9 @@ describe("ModerationModal tests", () => {
 
     expect(screen.getByText("Approve Review")).toBeInTheDocument();
 
-    //  expect(
-    //    screen.getByText(/Please add moderator comments before/i),
-    //  ).toBeInTheDocument();
-    //  expect(screen.getByText(/this review/i)).toBeInTheDocument();
-
     expect(
       screen.getByText(
-        /Please add moderator comments before approving this review\./i,
+        "Moderator comments are optional when approving a review.",
       ),
     ).toBeInTheDocument();
 
@@ -43,14 +38,17 @@ describe("ModerationModal tests", () => {
     expect(screen.getByText(/Item:/i)).toBeInTheDocument();
     expect(screen.getByText(/Grilled Cheese/i)).toBeInTheDocument();
 
-    const submitButton = screen.getByTestId("moderation-modal-submit");
-    expect(submitButton).toBeDisabled();
-
     fireEvent.change(screen.getByTestId("moderation-modal-comments"), {
       target: { value: "Looks good" },
     });
 
     expect(onModeratorCommentsChange).toHaveBeenCalledWith("Looks good");
+
+    const submitButton = screen.getByTestId("moderation-modal-submit");
+    expect(submitButton).not.toBeDisabled();
+
+    fireEvent.click(submitButton);
+    expect(onSubmit).toHaveBeenCalled();
   });
 
   test("renders reject modal with comment input and calls submit callback", () => {
@@ -123,40 +121,26 @@ describe("ModerationModal tests", () => {
     expect(rejectButton).toHaveTextContent("Reject");
   });
 
-  test("disables submit for whitespace-only comments and shows active Approve text", () => {
-    const onHide = vi.fn();
-    const onModeratorCommentsChange = vi.fn();
-    const onSubmit = vi.fn();
+  test.each(["", "   "])(
+    "does not allow rejecting with the comments %j",
+    (moderatorComments) => {
+      render(
+        <ModerationModal
+          show={true}
+          onHide={vi.fn()}
+          status="REJECTED"
+          moderatorComments={moderatorComments}
+          onModeratorCommentsChange={vi.fn()}
+          onSubmit={vi.fn()}
+          review={review}
+        />,
+      );
 
-    render(
-      <ModerationModal
-        show={true}
-        onHide={onHide}
-        status="APPROVED"
-        moderatorComments="   "
-        onModeratorCommentsChange={onModeratorCommentsChange}
-        onSubmit={onSubmit}
-        review={review}
-      />,
-    );
-
-    const approveModal = within(screen.getByRole("dialog"));
-
-    // expect(
-    //   approveModal.getByText(/Please add moderator comments before/i),
-    // ).toBeInTheDocument();
-    // expect(approveModal.getByText(/this review\./i)).toBeInTheDocument();
-    expect(
-      approveModal.getByText(
-        /Please add moderator comments before approving this review\./i,
-      ),
-    ).toBeInTheDocument();
-
-    expect(screen.getByText("Approve")).toBeInTheDocument();
-
-    const submitButton = screen.getByTestId("moderation-modal-submit");
-    expect(submitButton).toBeDisabled();
-  });
+      const submitButton = screen.getByTestId("moderation-modal-submit");
+      expect(submitButton).toHaveTextContent("Reject");
+      expect(submitButton).toBeDisabled();
+    },
+  );
 
   test("shows an error and disables submit only when comments are over 255 characters", () => {
     const modalWithComments = (moderatorComments) => (
