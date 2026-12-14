@@ -153,6 +153,37 @@ describe("ReviewForm tests", () => {
     expect(submitAction).not.toHaveBeenCalled();
   });
 
+  test("shows an error and does not submit when comments are over 255 characters", async () => {
+    const submitAction = vi.fn();
+    render(<ReviewForm submitAction={submitAction} />);
+    const comments = screen.getByTestId("ReviewForm-reviewerComments");
+    expect(comments).not.toHaveClass("is-invalid");
+
+    fireEvent.change(comments, { target: { value: "a".repeat(256) } });
+    fireEvent.click(screen.getByTestId("ReviewForm-submit"));
+
+    expect(
+      await screen.findByText("Max length 255 characters."),
+    ).toBeInTheDocument();
+    expect(comments).toHaveClass("is-invalid");
+    expect(submitAction).not.toHaveBeenCalled();
+  });
+
+  test("submits comments of exactly 255 characters", async () => {
+    const submitAction = vi.fn();
+    render(<ReviewForm submitAction={submitAction} />);
+
+    fireEvent.change(screen.getByTestId("ReviewForm-reviewerComments"), {
+      target: { value: "a".repeat(255) },
+    });
+    fireEvent.click(screen.getByTestId("ReviewForm-submit"));
+
+    await waitFor(() => expect(submitAction).toHaveBeenCalled());
+    expect(submitAction.mock.calls[0][0].reviewerComments).toBe(
+      "a".repeat(255),
+    );
+  });
+
   // The select only offers 1-5, so add an out-of-range option to exercise
   // the min/max/required rules.
   const submitWithStars = async (value) => {
