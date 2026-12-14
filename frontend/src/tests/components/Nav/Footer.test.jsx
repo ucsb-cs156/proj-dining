@@ -7,6 +7,18 @@ describe("Footer tests", () => {
     expect(space).toBe(" ");
   });
 
+  test("uses the theme's footer class", () => {
+    render(<Footer />);
+    expect(screen.getByTestId("Footer")).toHaveClass("app-footer");
+  });
+
+  test("footer text has spaces between words and links", () => {
+    render(<Footer />);
+    expect(screen.getByTestId("Footer").textContent).toBe(
+      "This app is a class project of CMPSC 156 at UCSB. Check out the source code on GitHub! This is not an official source of UCSB dining commons information. An official source can be found here. ",
+    );
+  });
+
   test("Links are correct", () => {
     render(<Footer />);
     expect(screen.getByTestId("footer-class-website-link")).toHaveAttribute(
@@ -53,6 +65,10 @@ describe("Footer tests", () => {
 
     render(<Footer systemInfo={systemInfo} />);
 
+    expect(screen.getByTestId("Footer")).toHaveTextContent(
+      "here. Provide Feedback",
+      { normalizeWhitespace: false },
+    );
     expect(
       screen.queryByTestId("footer-feedback-modal-link"),
     ).not.toBeInTheDocument();
