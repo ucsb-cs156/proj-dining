@@ -1190,6 +1190,70 @@ public class ReviewControllerTests extends ControllerTestCase {
     assertEquals(jsonExpected, jsonResponse);
   }
 
+  private Review reviewAwaitingModeration() {
+    Review review =
+        Review.builder()
+            .id(1L)
+            .reviewer(User.builder().id(2L).build())
+            .item(MenuItem.builder().id(1L).build())
+            .dateItemServed(LocalDateTime.of(2021, 12, 12, 1, 3))
+            .status(ModerationStatus.AWAITING_REVIEW)
+            .build();
+    when(reviewRepository.findById(eq(1L))).thenReturn(Optional.of(review));
+    when(reviewRepository.save(any(Review.class)))
+        .thenAnswer(invocation -> invocation.getArgument(0));
+    return review;
+  }
+
+  @WithMockUser(roles = {"MODERATOR"})
+  @Test
+  public void moderateReview_rejects_comments_over_255_characters() throws Exception {
+    Review review = reviewAwaitingModeration();
+
+    mockMvc
+        .perform(
+            put("/api/reviews/moderate")
+                .param("id", "1")
+                .param("status", "APPROVED")
+                .param("moderatorComments", "a".repeat(256))
+                .with(csrf()))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.error").value("Comments must be at most 255 characters."));
+
+    verify(reviewRepository, never()).save(any());
+    assertEquals(ModerationStatus.AWAITING_REVIEW, review.getStatus());
+  }
+
+  @WithMockUser(roles = {"MODERATOR"})
+  @Test
+  public void moderateReview_accepts_comments_of_exactly_255_characters() throws Exception {
+    reviewAwaitingModeration();
+    String comments = "a".repeat(255);
+
+    mockMvc
+        .perform(
+            put("/api/reviews/moderate")
+                .param("id", "1")
+                .param("status", "APPROVED")
+                .param("moderatorComments", comments)
+                .with(csrf()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.status").value("APPROVED"))
+        .andExpect(jsonPath("$.moderatorComments").value(comments));
+  }
+
+  @WithMockUser(roles = {"MODERATOR"})
+  @Test
+  public void moderateReview_still_works_without_comments() throws Exception {
+    reviewAwaitingModeration();
+
+    mockMvc
+        .perform(
+            put("/api/reviews/moderate").param("id", "1").param("status", "REJECTED").with(csrf()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.status").value("REJECTED"));
+  }
+
   @WithMockUser(roles = {"MODERATOR"})
   @Test
   public void moderator_nonexistent_cannot_approve() throws Exception {

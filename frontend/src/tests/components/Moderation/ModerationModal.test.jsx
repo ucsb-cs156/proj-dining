@@ -158,6 +158,35 @@ describe("ModerationModal tests", () => {
     expect(submitButton).toBeDisabled();
   });
 
+  test("shows an error and disables submit only when comments are over 255 characters", () => {
+    const modalWithComments = (moderatorComments) => (
+      <ModerationModal
+        show={true}
+        onHide={vi.fn()}
+        status="APPROVED"
+        moderatorComments={moderatorComments}
+        onModeratorCommentsChange={vi.fn()}
+        onSubmit={vi.fn()}
+        review={review}
+      />
+    );
+    const { rerender } = render(modalWithComments("a".repeat(256)));
+
+    const comments = screen.getByTestId("moderation-modal-comments");
+    const submitButton = screen.getByTestId("moderation-modal-submit");
+    expect(screen.getByText("Max length 255 characters.")).toBeInTheDocument();
+    expect(comments).toHaveClass("is-invalid");
+    expect(submitButton).toBeDisabled();
+
+    rerender(modalWithComments("a".repeat(255)));
+
+    expect(
+      screen.queryByText("Max length 255 characters."),
+    ).not.toBeInTheDocument();
+    expect(comments).not.toHaveClass("is-invalid");
+    expect(submitButton).not.toBeDisabled();
+  });
+
   test("shows Unknown when review item name is missing", () => {
     const onHide = vi.fn();
     const onModeratorCommentsChange = vi.fn();
