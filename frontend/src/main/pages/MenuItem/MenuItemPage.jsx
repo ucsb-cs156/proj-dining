@@ -3,7 +3,8 @@ import { useBackend } from "main/utils/useBackend";
 import BasicLayout from "main/layouts/BasicLayout/BasicLayout";
 import MenuItemTable from "main/components/MenuItem/MenuItemTable";
 import { useParams } from "react-router";
-//"Capitalize the dining column name, e.g., 'de-la-guerra' → 'De La Guerra'"
+
+// Converts a dining commons code to its name: "de-la-guerra" -> "De La Guerra"
 const formatCommons = (slug) =>
   slug
     .split("-")
@@ -20,6 +21,7 @@ const formatDate = (dateStr) => {
     day: "numeric",
   });
 };
+
 export default function MenuItemPage() {
   const currentUser = useCurrentUser();
   const {
@@ -43,10 +45,10 @@ export default function MenuItemPage() {
 
   return (
     <BasicLayout>
-      <h2>{formatCommons(diningCommons)}</h2>
-      <h4>
+      <h2 data-testid="MenuItemPage-title">{formatCommons(diningCommons)}</h2>
+      <h3 className="h4" data-testid="MenuItemPage-subtitle">
         {mealName} · {formatDate(date)}
-      </h4>
+      </h3>
       <MenuItemTable currentUser={currentUser} menuItems={menuItems} />
     </BasicLayout>
   );

@@ -20,7 +20,7 @@ vi.mock("react-toastify", async () => {
   };
 });
 
-// NEW: lets each test choose which dining commons the mocked URL contains
+// lets each test choose which dining commons the mocked URL contains
 const mockParams = vi.hoisted(() => ({ commons: "carrillo" }));
 
 vi.mock("react-router", async () => {
@@ -30,7 +30,7 @@ vi.mock("react-router", async () => {
     ...originalModule,
     useParams: () => ({
       "date-time": "2025-03-11",
-      "dining-commons-code": mockParams.commons, // CHANGED from "carrillo"
+      "dining-commons-code": mockParams.commons,
       meal: "breakfast",
     }),
   };
@@ -41,7 +41,7 @@ describe("MenuItemPage", () => {
   let queryClient;
 
   beforeEach(() => {
-    mockParams.commons = "carrillo"; // NEW: reset before every test
+    mockParams.commons = "carrillo"; // reset before every test
     axiosMock = new AxiosMockAdapter(axios);
     queryClient = new QueryClient();
 
@@ -76,9 +76,12 @@ describe("MenuItemPage", () => {
       expect(axiosMock.history.get.length).toBe(3);
     });
 
-    expect(screen.getByText("Carrillo")).toBeInTheDocument();
-    expect(screen.getByText(/Breakfast/)).toBeInTheDocument();
-    expect(screen.getByText(/Tuesday, March 11, 2025/)).toBeInTheDocument();
+    expect(screen.getByTestId("MenuItemPage-title")).toHaveTextContent(
+      /^Carrillo$/,
+    );
+    expect(screen.getByTestId("MenuItemPage-subtitle")).toHaveTextContent(
+      /^Breakfast · Tuesday, March 11, 2025$/,
+    );
     expect(
       screen.queryByText("MenuItemTable-cell-header-col-name"),
     ).not.toBeInTheDocument();
@@ -113,7 +116,6 @@ describe("MenuItemPage", () => {
     }
   });
 
-  // NEW test: kills the `.join(" ")` -> `.join("")` mutant
   test("formats a multi-word dining commons name", async () => {
     mockParams.commons = "de-la-guerra";
     axiosMock
@@ -128,6 +130,8 @@ describe("MenuItemPage", () => {
       </QueryClientProvider>,
     );
 
-    expect(screen.getByText("De La Guerra")).toBeInTheDocument();
+    expect(screen.getByTestId("MenuItemPage-title")).toHaveTextContent(
+      /^De La Guerra$/,
+    );
   });
 });
