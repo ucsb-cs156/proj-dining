@@ -5,10 +5,7 @@ import axios from "axios";
 import { toast } from "react-toastify";
 import ReviewForm from "main/components/MyReviews/ReviewForm";
 import { useBackend } from "main/utils/useBackend";
-
-function capitalizeString(str) {
-  return str.replace(/-/g, " ").replace(/\b\w/g, (char) => char.toUpperCase());
-}
+import { diningCommonsName } from "main/utils/diningCommonsNames";
 
 export default function PostReviewPage() {
   const navigate = useNavigate();
@@ -28,10 +25,7 @@ export default function PostReviewPage() {
     [],
   );
 
-  const itemName = menuItems?.name ?? "";
-  const diningHall = menuItems?.diningCommonsCode
-    ? capitalizeString(menuItems.diningCommonsCode)
-    : "";
+  const itemName = menuItems.name;
 
   const submitReview = async (formData) => {
     try {
@@ -57,7 +51,9 @@ export default function PostReviewPage() {
     <BasicLayout>
       <div className="pt-2">
         <h1>
-          Post a review for {itemName} at {diningHall}
+          {itemName
+            ? `Post a review for ${itemName} at ${diningCommonsName(menuItems.diningCommonsCode)}`
+            : `Post a review for Menu Item ${id}`}
         </h1>
         <ReviewForm initialItemName={itemName} submitAction={submitReview} />
       </div>
