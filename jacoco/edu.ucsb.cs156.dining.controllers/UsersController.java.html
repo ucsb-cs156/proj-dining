@@ -9,6 +9,7 @@ import edu.ucsb.cs156.dining.models.UserDTO;
 import edu.ucsb.cs156.dining.repositories.AdminRepository;
 import edu.ucsb.cs156.dining.repositories.ModeratorRepository;
 import edu.ucsb.cs156.dining.repositories.UserRepository;
+import edu.ucsb.cs156.dining.services.UserDataDTOService;
 import edu.ucsb.cs156.dining.statuses.ModerationStatus;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -16,8 +17,11 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.StreamSupport;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -35,9 +39,9 @@ import org.springframework.web.server.ResponseStatusException;
 @Tag(name = &quot;User information (admin only)&quot;)
 @RequestMapping(&quot;/api&quot;)
 @RestController
-<span class="fc" id="L38">public class UsersController extends ApiController {</span>
+<span class="fc" id="L42">public class UsersController extends ApiController {</span>
 
-<span class="fc" id="L40">  @Value(&quot;#{'${app.admin.emails}'.split(',')}&quot;)</span>
+<span class="fc" id="L44">  @Value(&quot;#{'${app.admin.emails}'.split(',')}&quot;)</span>
   private final List&lt;String&gt; adminEmails = new ArrayList&lt;&gt;();
 
   @Autowired UserRepository userRepository;
@@ -47,6 +51,8 @@ import org.springframework.web.server.ResponseStatusException;
   @Autowired ModeratorRepository moderatorRepository;
 
   @Autowired ObjectMapper mapper;
+
+  @Autowired UserDataDTOService userDataDTOService;
 
   /**
    * This method returns a list of all users. Accessible only to users with the role &quot;ROLE_ADMIN&quot;.
@@ -59,11 +65,29 @@ import org.springframework.web.server.ResponseStatusException;
   @GetMapping(&quot;/admin/users&quot;)
   public ResponseEntity&lt;String&gt; users() throws JsonProcessingException {
 
-<span class="fc" id="L62">    Iterable&lt;User&gt; users = userRepository.findAll();</span>
-<span class="fc" id="L63">    List&lt;UserDTO&gt; userDTOs =</span>
-<span class="fc" id="L64">        StreamSupport.stream(users.spliterator(), false).map(this::userDTO).toList();</span>
-<span class="fc" id="L65">    String body = mapper.writeValueAsString(userDTOs);</span>
-<span class="fc" id="L66">    return ResponseEntity.ok().body(body);</span>
+<span class="fc" id="L68">    Iterable&lt;User&gt; users = userRepository.findAll();</span>
+<span class="fc" id="L69">    List&lt;UserDTO&gt; userDTOs =</span>
+<span class="fc" id="L70">        StreamSupport.stream(users.spliterator(), false).map(this::userDTO).toList();</span>
+<span class="fc" id="L71">    String body = mapper.writeValueAsString(userDTOs);</span>
+<span class="fc" id="L72">    return ResponseEntity.ok().body(body);</span>
+  }
+
+  /**
+   * This method returns one page of users, with their admin and moderator flags. Accessible only to
+   * users with the role &quot;ROLE_ADMIN&quot;.
+   *
+   * &lt;p&gt;Use the standard Spring query parameters to choose the page, e.g. {@code
+   * /api/admin/users/paged?page=0&amp;size=10}. Pages are always sorted by user id; a {@code sort}
+   * parameter is ignored.
+   *
+   * @param pageable page number, page size, and sort order (from the query parameters)
+   * @return the requested page of users
+   */
+  @Operation(summary = &quot;Get one page of users, sorted by user id&quot;)
+  @PreAuthorize(&quot;hasRole('ROLE_ADMIN')&quot;)
+  @GetMapping(&quot;/admin/users/paged&quot;)
+  public Page&lt;UserDTO&gt; usersPaged(@ParameterObject Pageable pageable) {
+<span class="fc" id="L90">    return userDataDTOService.getUserDataDTOs(pageable);</span>
   }
 
   /**
@@ -76,23 +100,23 @@ import org.springframework.web.server.ResponseStatusException;
   @PreAuthorize(&quot;hasRole('ROLE_ADMIN')&quot;)
   @GetMapping(&quot;/admin/usersWithProposedAlias&quot;)
   public ResponseEntity&lt;String&gt; getUsersWithProposedAlias() throws JsonProcessingException {
-<span class="fc" id="L79">    Iterable&lt;User&gt; users = userRepository.findByProposedAliasNotNull();</span>
-<span class="fc" id="L80">    String body = mapper.writeValueAsString(users);</span>
-<span class="fc" id="L81">    return ResponseEntity.ok().body(body);</span>
+<span class="fc" id="L103">    Iterable&lt;User&gt; users = userRepository.findByProposedAliasNotNull();</span>
+<span class="fc" id="L104">    String body = mapper.writeValueAsString(users);</span>
+<span class="fc" id="L105">    return ResponseEntity.ok().body(body);</span>
   }
 
   /** Get all users whose proposed alias is awaiting moderation. */
   @Operation(summary = &quot;Get all aliases needing moderation&quot;)
-  @PreAuthorize(&quot;hasAnyRole('ROLE_ADMIN','ROLE_MODERATOR')&quot;)
+  @PreAuthorize(&quot;hasRole('ROLE_MODERATOR')&quot;)
   @GetMapping(&quot;/admin/users/needsmoderation&quot;)
   public ResponseEntity&lt;String&gt; getAliasesNeedingModeration() throws JsonProcessingException {
 
-<span class="fc" id="L90">    Iterable&lt;User&gt; users =</span>
-<span class="fc" id="L91">        userRepository.findByStatusAndProposedAliasNotNull(ModerationStatus.AWAITING_REVIEW);</span>
+<span class="fc" id="L114">    Iterable&lt;User&gt; users =</span>
+<span class="fc" id="L115">        userRepository.findByStatusAndProposedAliasNotNull(ModerationStatus.AWAITING_REVIEW);</span>
 
-<span class="fc" id="L93">    String body = mapper.writeValueAsString(users);</span>
+<span class="fc" id="L117">    String body = mapper.writeValueAsString(users);</span>
 
-<span class="fc" id="L95">    return ResponseEntity.ok().body(body);</span>
+<span class="fc" id="L119">    return ResponseEntity.ok().body(body);</span>
   }
 
   /**
@@ -105,18 +129,18 @@ import org.springframework.web.server.ResponseStatusException;
   @PreAuthorize(&quot;hasRole('ROLE_USER')&quot;)
   @PostMapping(&quot;/currentUser/updateAlias&quot;)
   public ResponseEntity&lt;User&gt; updateProposedAlias(@RequestParam String proposedAlias) {
-<span class="fc" id="L108">    CurrentUser currentUser = super.getCurrentUser();</span>
-<span class="fc" id="L109">    User user = currentUser.getUser();</span>
+<span class="fc" id="L132">    CurrentUser currentUser = super.getCurrentUser();</span>
+<span class="fc" id="L133">    User user = currentUser.getUser();</span>
 
-<span class="fc bfc" id="L111" title="All 2 branches covered.">    if (userRepository.findByAlias(proposedAlias).isPresent()) {</span>
-<span class="fc" id="L112">      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;Alias already in use.&quot;);</span>
+<span class="fc bfc" id="L135" title="All 2 branches covered.">    if (userRepository.findByAlias(proposedAlias).isPresent()) {</span>
+<span class="fc" id="L136">      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;Alias already in use.&quot;);</span>
     }
 
-<span class="fc" id="L115">    user.setProposedAlias(proposedAlias);</span>
-<span class="fc" id="L116">    user.setStatus(ModerationStatus.AWAITING_REVIEW);</span>
-<span class="fc" id="L117">    User savedUser = userRepository.save(user);</span>
+<span class="fc" id="L139">    user.setProposedAlias(proposedAlias);</span>
+<span class="fc" id="L140">    user.setStatus(ModerationStatus.AWAITING_REVIEW);</span>
+<span class="fc" id="L141">    User savedUser = userRepository.save(user);</span>
 
-<span class="fc" id="L119">    return ResponseEntity.ok(savedUser);</span>
+<span class="fc" id="L143">    return ResponseEntity.ok(savedUser);</span>
   }
 
   /**
@@ -126,32 +150,32 @@ import org.springframework.web.server.ResponseStatusException;
    * @param approved the new moderation status
    * @return the updated user
    */
-  @PreAuthorize(&quot;hasAnyRole('ROLE_ADMIN','ROLE_MODERATOR')&quot;)
+  @PreAuthorize(&quot;hasRole('ROLE_MODERATOR')&quot;)
   @PutMapping(&quot;/currentUser/updateAliasModeration&quot;)
   public User updateAliasModeration(@RequestParam long id, @RequestParam Boolean approved) {
 
-<span class="fc" id="L133">    User user =</span>
-<span class="fc" id="L134">        userRepository.findById(id).orElseThrow(() -&gt; new EntityNotFoundException(User.class, id));</span>
+<span class="fc" id="L157">    User user =</span>
+<span class="fc" id="L158">        userRepository.findById(id).orElseThrow(() -&gt; new EntityNotFoundException(User.class, id));</span>
 
-<span class="fc bfc" id="L136" title="All 2 branches covered.">    if (approved) {</span>
-<span class="fc" id="L137">      user.setAlias(user.getProposedAlias());</span>
-<span class="fc" id="L138">      user.setStatus(ModerationStatus.APPROVED);</span>
-<span class="fc" id="L139">      user.setDateApproved(LocalDate.now());</span>
-<span class="fc" id="L140">      user.setProposedAlias(null);</span>
+<span class="fc bfc" id="L160" title="All 2 branches covered.">    if (approved) {</span>
+<span class="fc" id="L161">      user.setAlias(user.getProposedAlias());</span>
+<span class="fc" id="L162">      user.setStatus(ModerationStatus.APPROVED);</span>
+<span class="fc" id="L163">      user.setDateApproved(LocalDate.now());</span>
+<span class="fc" id="L164">      user.setProposedAlias(null);</span>
     } else {
-<span class="fc" id="L142">      user.setStatus(ModerationStatus.REJECTED);</span>
+<span class="fc" id="L166">      user.setStatus(ModerationStatus.REJECTED);</span>
     }
 
-<span class="fc" id="L145">    userRepository.save(user);</span>
+<span class="fc" id="L169">    userRepository.save(user);</span>
 
-<span class="fc" id="L147">    return user;</span>
+<span class="fc" id="L171">    return user;</span>
   }
 
   private UserDTO userDTO(User user) {
-<span class="fc" id="L151">    String email = user.getEmail();</span>
-<span class="fc bfc" id="L152" title="All 4 branches covered.">    boolean isAdmin = adminEmails.contains(email) || adminRepository.existsByEmail(email);</span>
-<span class="fc" id="L153">    boolean isModerator = moderatorRepository.existsByEmail(email);</span>
-<span class="fc" id="L154">    return new UserDTO(user, isAdmin, isModerator);</span>
+<span class="fc" id="L175">    String email = user.getEmail();</span>
+<span class="fc bfc" id="L176" title="All 4 branches covered.">    boolean isAdmin = adminEmails.contains(email) || adminRepository.existsByEmail(email);</span>
+<span class="fc" id="L177">    boolean isModerator = moderatorRepository.existsByEmail(email);</span>
+<span class="fc" id="L178">    return new UserDTO(user, isAdmin, isModerator);</span>
   }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

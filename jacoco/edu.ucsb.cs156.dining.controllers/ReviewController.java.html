@@ -9,6 +9,7 @@ import edu.ucsb.cs156.dining.models.CurrentUser;
 import edu.ucsb.cs156.dining.models.EditedReview;
 import edu.ucsb.cs156.dining.repositories.MenuItemRepository;
 import edu.ucsb.cs156.dining.repositories.ReviewRepository;
+import edu.ucsb.cs156.dining.services.ModeratorNotificationService;
 import edu.ucsb.cs156.dining.statuses.ModerationStatus;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -22,6 +23,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.hierarchicalroles.RoleHierarchy;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -39,24 +41,34 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = &quot;Review&quot;)
 @RequestMapping(&quot;/api/reviews&quot;)
 @RestController
-<span class="fc" id="L42">@Slf4j</span>
-<span class="fc" id="L43">public class ReviewController extends ApiController {</span>
+<span class="fc" id="L44">@Slf4j</span>
+<span class="fc" id="L45">public class ReviewController extends ApiController {</span>
 
   private boolean hasReviewerComments(String reviewerComments) {
-<span class="fc bfc" id="L46" title="All 4 branches covered.">    return reviewerComments != null &amp;&amp; !reviewerComments.trim().isEmpty();</span>
+<span class="fc bfc" id="L48" title="All 4 branches covered.">    return reviewerComments != null &amp;&amp; !reviewerComments.trim().isEmpty();</span>
   }
 
   @ExceptionHandler(IllegalArgumentException.class)
   public ResponseEntity&lt;Map&lt;String, String&gt;&gt; handleValidationExceptions(
       IllegalArgumentException ex) {
-<span class="fc" id="L52">    Map&lt;String, String&gt; errors = new HashMap&lt;&gt;();</span>
-<span class="fc" id="L53">    errors.put(&quot;error&quot;, ex.getMessage());</span>
-<span class="fc" id="L54">    return ResponseEntity.badRequest().body(errors);</span>
+<span class="fc" id="L54">    Map&lt;String, String&gt; errors = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L55">    errors.put(&quot;error&quot;, ex.getMessage());</span>
+<span class="fc" id="L56">    return ResponseEntity.badRequest().body(errors);</span>
   }
 
   @Autowired ReviewRepository reviewRepository;
 
   @Autowired MenuItemRepository menuItemRepository;
+
+  @Autowired ModeratorNotificationService moderatorNotificationService;
+
+  @Autowired RoleHierarchy roleHierarchy;
+
+  private boolean currentUserHasRole(String role) {
+<span class="fc" id="L68">    return roleHierarchy.getReachableGrantedAuthorities(getCurrentUser().getRoles()).stream()</span>
+<span class="fc" id="L69">        .map(GrantedAuthority::getAuthority)</span>
+<span class="fc" id="L70">        .anyMatch(role::equals);</span>
+  }
 
   /**
    * This method returns a list of all Reviews.
@@ -67,10 +79,10 @@ import org.springframework.web.bind.annotation.RestController;
   @PreAuthorize(&quot;hasRole('ROLE_ADMIN')&quot;)
   @GetMapping(&quot;/all&quot;)
   public Iterable&lt;Review&gt; allReviews() {
-<span class="fc" id="L70">    log.info(&quot;Attempting to log all reviews&quot;);</span>
-<span class="fc" id="L71">    Iterable&lt;Review&gt; reviews = reviewRepository.findAll();</span>
-<span class="fc" id="L72">    log.info(&quot;all reviews found, &quot;, reviews);</span>
-<span class="fc" id="L73">    return reviews;</span>
+<span class="fc" id="L82">    log.info(&quot;Attempting to log all reviews&quot;);</span>
+<span class="fc" id="L83">    Iterable&lt;Review&gt; reviews = reviewRepository.findAll();</span>
+<span class="fc" id="L84">    log.info(&quot;all reviews found, &quot;, reviews);</span>
+<span class="fc" id="L85">    return reviews;</span>
   }
 
   /**
@@ -82,15 +94,15 @@ import org.springframework.web.bind.annotation.RestController;
   @GetMapping(&quot;/approved/forItem/{itemId}&quot;)
   public Iterable&lt;Review&gt; allApprovedReviewsForItem(
       @Parameter(name = &quot;itemId&quot;) @PathVariable(&quot;itemId&quot;) long itemId) {
-<span class="fc" id="L85">    log.info(&quot;Attempting to log all approved reviews for item with id: {}&quot;, itemId);</span>
-<span class="fc" id="L86">    MenuItem item =</span>
+<span class="fc" id="L97">    log.info(&quot;Attempting to log all approved reviews for item with id: {}&quot;, itemId);</span>
+<span class="fc" id="L98">    MenuItem item =</span>
         menuItemRepository
-<span class="fc" id="L88">            .findById(itemId)</span>
-<span class="fc" id="L89">            .orElseThrow(() -&gt; new EntityNotFoundException(MenuItem.class, itemId));</span>
-<span class="fc" id="L90">    Iterable&lt;Review&gt; reviews =</span>
-<span class="fc" id="L91">        reviewRepository.findByItemAndStatus(item, ModerationStatus.APPROVED);</span>
-<span class="fc" id="L92">    log.info(&quot;all approved reviews for item found, &quot;, reviews);</span>
-<span class="fc" id="L93">    return reviews;</span>
+<span class="fc" id="L100">            .findById(itemId)</span>
+<span class="fc" id="L101">            .orElseThrow(() -&gt; new EntityNotFoundException(MenuItem.class, itemId));</span>
+<span class="fc" id="L102">    Iterable&lt;Review&gt; reviews =</span>
+<span class="fc" id="L103">        reviewRepository.findByItemAndStatus(item, ModerationStatus.APPROVED);</span>
+<span class="fc" id="L104">    log.info(&quot;all approved reviews for item found, &quot;, reviews);</span>
+<span class="fc" id="L105">    return reviews;</span>
   }
 
   /**
@@ -119,34 +131,41 @@ import org.springframework.web.bind.annotation.RestController;
           @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
           LocalDateTime dateItemServed) // For
       throws JsonProcessingException {
-<span class="fc" id="L122">    LocalDateTime now = LocalDateTime.now();</span>
-<span class="fc" id="L123">    Review review = new Review();</span>
-<span class="fc" id="L124">    review.setDateItemServed(dateItemServed);</span>
+<span class="fc" id="L134">    LocalDateTime now = LocalDateTime.now();</span>
+<span class="fc" id="L135">    Review review = new Review();</span>
+<span class="fc" id="L136">    review.setDateItemServed(dateItemServed);</span>
 
-<span class="fc bfc" id="L126" title="All 2 branches covered.">    if (hasReviewerComments(reviewerComments)) {</span>
-<span class="fc" id="L127">      review.setReviewerComments(reviewerComments);</span>
+<span class="fc bfc" id="L138" title="All 2 branches covered.">    if (hasReviewerComments(reviewerComments)) {</span>
+<span class="fc" id="L139">      review.setReviewerComments(reviewerComments);</span>
     } else {
-<span class="fc" id="L129">      review.setStatus(ModerationStatus.APPROVED);</span>
+<span class="fc" id="L141">      review.setStatus(ModerationStatus.APPROVED);</span>
     }
 
     // Ensure user inputs rating 1-5
-<span class="fc bfc" id="L133" title="All 4 branches covered.">    if (itemsStars &lt; 1 || itemsStars &gt; 5) {</span>
-<span class="fc" id="L134">      throw new IllegalArgumentException(&quot;Items stars must be between 1 and 5.&quot;);</span>
+<span class="fc bfc" id="L145" title="All 4 branches covered.">    if (itemsStars &lt; 1 || itemsStars &gt; 5) {</span>
+<span class="fc" id="L146">      throw new IllegalArgumentException(&quot;Items stars must be between 1 and 5.&quot;);</span>
     }
 
-<span class="fc" id="L137">    review.setItemsStars(itemsStars);</span>
+<span class="fc" id="L149">    review.setItemsStars(itemsStars);</span>
 
-<span class="fc" id="L139">    MenuItem reviewedItem =</span>
+<span class="fc" id="L151">    MenuItem reviewedItem =</span>
         menuItemRepository
-<span class="fc" id="L141">            .findById(itemId)</span>
-<span class="fc" id="L142">            .orElseThrow(() -&gt; new EntityNotFoundException(MenuItem.class, itemId));</span>
+<span class="fc" id="L153">            .findById(itemId)</span>
+<span class="fc" id="L154">            .orElseThrow(() -&gt; new EntityNotFoundException(MenuItem.class, itemId));</span>
 
-<span class="fc" id="L144">    review.setItem(reviewedItem);</span>
-<span class="fc" id="L145">    CurrentUser user = getCurrentUser();</span>
-<span class="fc" id="L146">    review.setReviewer(user.getUser());</span>
-<span class="fc" id="L147">    log.info(&quot;reviews={}&quot;, review);</span>
-<span class="fc" id="L148">    review = reviewRepository.save(review);</span>
-<span class="fc" id="L149">    return review;</span>
+<span class="fc" id="L156">    review.setItem(reviewedItem);</span>
+<span class="fc" id="L157">    CurrentUser user = getCurrentUser();</span>
+<span class="fc" id="L158">    review.setReviewer(user.getUser());</span>
+<span class="fc" id="L159">    log.info(&quot;reviews={}&quot;, review);</span>
+    // Decide before saving: a review with comments starts out AWAITING_REVIEW.
+<span class="fc bfc" id="L161" title="All 2 branches covered.">    boolean needsModeration = review.getStatus() == ModerationStatus.AWAITING_REVIEW;</span>
+<span class="fc" id="L162">    review = reviewRepository.save(review);</span>
+    // Only after the review is saved, so email problems can never stop it from being saved.
+    // notifyModerators never throws.
+<span class="fc bfc" id="L165" title="All 2 branches covered.">    if (needsModeration) {</span>
+<span class="fc" id="L166">      moderatorNotificationService.notifyModerators(review);</span>
+    }
+<span class="fc" id="L168">    return review;</span>
   }
 
   /**
@@ -159,9 +178,9 @@ import org.springframework.web.bind.annotation.RestController;
   @PreAuthorize(&quot;hasRole('ROLE_USER')&quot;)
   @GetMapping(&quot;/userReviews&quot;)
   public Iterable&lt;Review&gt; get_all_review_by_user_id() {
-<span class="fc" id="L162">    CurrentUser user = getCurrentUser();</span>
-<span class="fc" id="L163">    Iterable&lt;Review&gt; reviews = reviewRepository.findByReviewer(user.getUser());</span>
-<span class="fc" id="L164">    return reviews;</span>
+<span class="fc" id="L181">    CurrentUser user = getCurrentUser();</span>
+<span class="fc" id="L182">    Iterable&lt;Review&gt; reviews = reviewRepository.findByReviewer(user.getUser());</span>
+<span class="fc" id="L183">    return reviews;</span>
   }
 
   @Operation(summary = &quot;Edit a review&quot;)
@@ -169,84 +188,79 @@ import org.springframework.web.bind.annotation.RestController;
   @PutMapping(&quot;/reviewer&quot;)
   public Review editReview(@Parameter Long id, @RequestBody @Valid EditedReview incoming) {
 
-<span class="fc" id="L172">    Review oldReview =</span>
+<span class="fc" id="L191">    Review oldReview =</span>
         reviewRepository
-<span class="fc" id="L174">            .findById(id)</span>
-<span class="fc" id="L175">            .orElseThrow(() -&gt; new EntityNotFoundException(Review.class, id));</span>
-<span class="fc" id="L176">    User current = getCurrentUser().getUser();</span>
-<span class="fc bfc" id="L177" title="All 2 branches covered.">    if (current.getId() != oldReview.getReviewer().getId()) {</span>
-<span class="fc" id="L178">      throw new AccessDeniedException(&quot;No permission to edit review&quot;);</span>
+<span class="fc" id="L193">            .findById(id)</span>
+<span class="fc" id="L194">            .orElseThrow(() -&gt; new EntityNotFoundException(Review.class, id));</span>
+<span class="fc" id="L195">    User current = getCurrentUser().getUser();</span>
+<span class="fc bfc" id="L196" title="All 2 branches covered.">    if (current.getId() != oldReview.getReviewer().getId()) {</span>
+<span class="fc" id="L197">      throw new AccessDeniedException(&quot;No permission to edit review&quot;);</span>
     }
 
-<span class="fc bfc" id="L181" title="All 4 branches covered.">    if (incoming.getItemStars() &lt; 1 || incoming.getItemStars() &gt; 5) {</span>
-<span class="fc" id="L182">      throw new IllegalArgumentException(&quot;Items stars must be between 1 and 5.&quot;);</span>
+<span class="fc bfc" id="L200" title="All 4 branches covered.">    if (incoming.getItemStars() &lt; 1 || incoming.getItemStars() &gt; 5) {</span>
+<span class="fc" id="L201">      throw new IllegalArgumentException(&quot;Items stars must be between 1 and 5.&quot;);</span>
     } else {
-<span class="fc" id="L184">      oldReview.setItemsStars(incoming.getItemStars());</span>
+<span class="fc" id="L203">      oldReview.setItemsStars(incoming.getItemStars());</span>
     }
 
-<span class="fc bfc" id="L187" title="All 2 branches covered.">    if (hasReviewerComments(incoming.getReviewerComments())) {</span>
-<span class="fc" id="L188">      oldReview.setReviewerComments(incoming.getReviewerComments());</span>
-<span class="fc" id="L189">      oldReview.setStatus(ModerationStatus.AWAITING_REVIEW);</span>
+<span class="fc bfc" id="L206" title="All 2 branches covered.">    if (hasReviewerComments(incoming.getReviewerComments())) {</span>
+<span class="fc" id="L207">      oldReview.setReviewerComments(incoming.getReviewerComments());</span>
+<span class="fc" id="L208">      oldReview.setStatus(ModerationStatus.AWAITING_REVIEW);</span>
     } else {
-<span class="fc" id="L191">      oldReview.setReviewerComments(null);</span>
-<span class="fc" id="L192">      oldReview.setStatus(ModerationStatus.APPROVED);</span>
+<span class="fc" id="L210">      oldReview.setReviewerComments(null);</span>
+<span class="fc" id="L211">      oldReview.setStatus(ModerationStatus.APPROVED);</span>
     }
 
-<span class="fc" id="L195">    oldReview.setDateItemServed(incoming.getDateItemServed());</span>
+<span class="fc" id="L214">    oldReview.setDateItemServed(incoming.getDateItemServed());</span>
 
-<span class="fc" id="L197">    oldReview.setModeratorComments(null);</span>
+<span class="fc" id="L216">    oldReview.setModeratorComments(null);</span>
 
-<span class="fc" id="L199">    Review review = reviewRepository.save(oldReview);</span>
+<span class="fc" id="L218">    Review review = reviewRepository.save(oldReview);</span>
 
-<span class="fc" id="L201">    return review;</span>
+<span class="fc" id="L220">    return review;</span>
   }
 
   @Operation(summary = &quot;Delete a review&quot;)
   @PreAuthorize(&quot;hasRole('ROLE_USER')&quot;)
   @DeleteMapping(&quot;/reviewer&quot;)
   public Object deleteReview(@Parameter Long id) {
-<span class="fc" id="L208">    Review review =</span>
+<span class="fc" id="L227">    Review review =</span>
         reviewRepository
-<span class="fc" id="L210">            .findById(id)</span>
-<span class="fc" id="L211">            .orElseThrow(() -&gt; new EntityNotFoundException(Review.class, id));</span>
+<span class="fc" id="L229">            .findById(id)</span>
+<span class="fc" id="L230">            .orElseThrow(() -&gt; new EntityNotFoundException(Review.class, id));</span>
 
-<span class="fc" id="L213">    CurrentUser currentUser = getCurrentUser();</span>
-<span class="fc" id="L214">    User current = currentUser.getUser();</span>
-<span class="fc" id="L215">    boolean currentUserIsAdmin =</span>
-<span class="fc" id="L216">        currentUser.getRoles().stream()</span>
-<span class="fc" id="L217">            .map(GrantedAuthority::getAuthority)</span>
-<span class="fc" id="L218">            .anyMatch(&quot;ROLE_ADMIN&quot;::equals);</span>
-<span class="fc bfc" id="L219" title="All 4 branches covered.">    if (current.getId() != review.getReviewer().getId() &amp;&amp; !currentUserIsAdmin) {</span>
-<span class="fc" id="L220">      throw new AccessDeniedException(&quot;No permission to delete review&quot;);</span>
+<span class="fc" id="L232">    User current = getCurrentUser().getUser();</span>
+<span class="fc bfc" id="L233" title="All 4 branches covered.">    if (current.getId() != review.getReviewer().getId() &amp;&amp; !currentUserHasRole(&quot;ROLE_ADMIN&quot;)) {</span>
+<span class="fc" id="L234">      throw new AccessDeniedException(&quot;No permission to delete review&quot;);</span>
     }
 
-<span class="fc" id="L223">    reviewRepository.delete(review);</span>
-<span class="fc" id="L224">    return genericMessage(&quot;Review with id %s deleted&quot;.formatted(id));</span>
+<span class="fc" id="L237">    reviewRepository.delete(review);</span>
+<span class="fc" id="L238">    return genericMessage(&quot;Review with id %s deleted&quot;.formatted(id));</span>
   }
 
   @Operation(summary = &quot;Moderate a review&quot;)
-  @PreAuthorize(&quot;hasAnyRole('ROLE_ADMIN', 'ROLE_MODERATOR')&quot;)
+  @PreAuthorize(&quot;hasRole('ROLE_MODERATOR')&quot;)
   @PutMapping(&quot;/moderate&quot;)
   public Review moderateReview(
       @Parameter Long id, @Parameter ModerationStatus status, @Parameter String moderatorComments) {
-<span class="fc" id="L232">    Review review =</span>
+<span class="fc" id="L246">    Review review =</span>
         reviewRepository
-<span class="fc" id="L234">            .findById(id)</span>
-<span class="fc" id="L235">            .orElseThrow(() -&gt; new EntityNotFoundException(Review.class, id));</span>
+<span class="fc" id="L248">            .findById(id)</span>
+<span class="fc" id="L249">            .orElseThrow(() -&gt; new EntityNotFoundException(Review.class, id));</span>
 
-<span class="fc" id="L237">    review.setModeratorComments(moderatorComments);</span>
-<span class="fc" id="L238">    review.setStatus(status);</span>
+<span class="fc" id="L251">    review.setModeratorComments(moderatorComments);</span>
+<span class="fc" id="L252">    review.setStatus(status);</span>
 
-<span class="fc" id="L240">    review = reviewRepository.save(review);</span>
-<span class="fc" id="L241">    return review;</span>
+<span class="fc" id="L254">    review = reviewRepository.save(review);</span>
+<span class="fc" id="L255">    return review;</span>
   }
 
   @Operation(summary = &quot;See reviews that need moderation&quot;)
-  @PreAuthorize(&quot;hasAnyRole('ROLE_ADMIN', 'ROLE_MODERATOR')&quot;)
+  @PreAuthorize(&quot;hasRole('ROLE_MODERATOR')&quot;)
   @GetMapping(&quot;/needsmoderation&quot;)
   public Iterable&lt;Review&gt; needsmoderation() {
-<span class="fc" id="L248">    Iterable&lt;Review&gt; reviewsList = reviewRepository.findByStatus(ModerationStatus.AWAITING_REVIEW);</span>
-<span class="fc" id="L249">    return reviewsList;</span>
+<span class="fc" id="L262">    Iterable&lt;Review&gt; reviewsList = reviewRepository.findByStatus(ModerationStatus.AWAITING_REVIEW);</span>
+<span class="fc" id="L263">    return reviewsList;</span>
   }
 
   @PreAuthorize(&quot;hasRole('ROLE_USER')&quot;)
@@ -254,29 +268,24 @@ import org.springframework.web.bind.annotation.RestController;
   public Review getReviewById(@PathVariable Long id) {
 
     // 1. Look up the review or 404
-<span class="fc" id="L257">    Review review =</span>
+<span class="fc" id="L271">    Review review =</span>
         reviewRepository
-<span class="fc" id="L259">            .findById(id)</span>
-<span class="fc" id="L260">            .orElseThrow(() -&gt; new EntityNotFoundException(Review.class, id));</span>
+<span class="fc" id="L273">            .findById(id)</span>
+<span class="fc" id="L274">            .orElseThrow(() -&gt; new EntityNotFoundException(Review.class, id));</span>
 
     // 2. Get current requester
-<span class="fc" id="L263">    User requester = getCurrentUser().getUser();</span>
+<span class="fc" id="L277">    User requester = getCurrentUser().getUser();</span>
 
     // 3. Evaluate permissions
-<span class="fc bfc" id="L266" title="All 2 branches covered.">    boolean isOwner = (review.getReviewer().getId() == requester.getId());</span>
-<span class="fc" id="L267">    boolean isAdmin =</span>
-<span class="fc" id="L268">        getCurrentUser().getRoles().stream().anyMatch(r -&gt; r.getAuthority().equals(&quot;ROLE_ADMIN&quot;));</span>
-<span class="fc" id="L269">    boolean isModerator =</span>
-<span class="fc" id="L270">        getCurrentUser().getRoles().stream()</span>
-<span class="fc" id="L271">            .anyMatch(r -&gt; r.getAuthority().equals(&quot;ROLE_MODERATOR&quot;));</span>
+<span class="fc bfc" id="L280" title="All 2 branches covered.">    boolean isOwner = (review.getReviewer().getId() == requester.getId());</span>
 
-    // 4. Enforce access rules
-<span class="fc bfc" id="L274" title="All 6 branches covered.">    if (!(isOwner || isAdmin || isModerator)) {</span>
-<span class="fc" id="L275">      throw new AccessDeniedException(&quot;No permission to view this review&quot;);</span>
+    // 4. Enforce access rules (admins are moderators via the role hierarchy)
+<span class="fc bfc" id="L283" title="All 4 branches covered.">    if (!(isOwner || currentUserHasRole(&quot;ROLE_MODERATOR&quot;))) {</span>
+<span class="fc" id="L284">      throw new AccessDeniedException(&quot;No permission to view this review&quot;);</span>
     }
 
     // 5. Return the review
-<span class="fc" id="L279">    return review;</span>
+<span class="fc" id="L288">    return review;</span>
   }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>
