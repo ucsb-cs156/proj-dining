@@ -1,6 +1,6 @@
 import React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import { BrowserRouter } from "react-router";
+import { MemoryRouter, Routes, Route, BrowserRouter } from "react-router";
 import { QueryClient, QueryClientProvider } from "react-query";
 import { ToastContainer } from "react-toastify";
 import PostReviewPage from "main/pages/Reviews/PostReviewPage";
@@ -62,6 +62,33 @@ describe("MyReviewsCreatePage - full coverage tests", () => {
       name: /submit review/i,
     });
     expect(button).toBeEnabled();
+  });
+
+  test("title has the item id until the item loads, then its name and dining commons", async () => {
+    axiosMock.onGet("/api/diningcommons/menuitem?id=175").reply(200, {
+      name: "Oatmeal (vgn)",
+      diningCommonsCode: "de-la-guerra",
+    });
+    axiosMock.onPost("/api/reviews/post").reply(200, {});
+    render(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter initialEntries={["/reviews/post/175"]}>
+          <Routes>
+            <Route path="/reviews/post/:id" element={<PostReviewPage />} />
+          </Routes>
+          <ToastContainer />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+    expect(
+      screen.getByRole("heading", { name: "Post a review for Menu Item 175" }),
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", {
+        name: "Post a review for Oatmeal (vgn) at De La Guerra",
+      }),
+    ).toBeInTheDocument();
   });
 
   test("submits form and navigates on successful post", async () => {

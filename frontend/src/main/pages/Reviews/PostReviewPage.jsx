@@ -5,6 +5,7 @@ import axios from "axios";
 import { toast } from "react-toastify";
 import ReviewForm from "main/components/MyReviews/ReviewForm";
 import { useBackend } from "main/utils/useBackend";
+import { diningCommonsName } from "main/utils/diningCommonsNames";
 
 export default function PostReviewPage() {
   const navigate = useNavigate();
@@ -49,7 +50,11 @@ export default function PostReviewPage() {
   return (
     <BasicLayout>
       <div className="pt-2">
-        <h1>Post a review for Menu Item {id}</h1>
+        <h1>
+          {itemName
+            ? `Post a review for ${itemName} at ${diningCommonsName(menuItems.diningCommonsCode)}`
+            : `Post a review for Menu Item ${id}`}
+        </h1>
         <ReviewForm initialItemName={itemName} submitAction={submitReview} />
       </div>
     </BasicLayout>
