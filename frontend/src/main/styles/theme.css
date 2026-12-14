@@ -281,6 +281,26 @@ input[type="date"]:not(.form-control):focus {
   min-width: 14rem;
 }
 
+/* Long item names in the search results wrap instead of being cut off */
+.app-navbar .rbt-menu .dropdown-item {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* The results are as wide as the search box, which is narrow in the full
+   navbar, so make them wider there. In the collapsed navbar, below Bootstrap's
+   xl breakpoint, the search box takes the full width instead. */
+@media (min-width: 1200px) {
+  .app-navbar .rbt-menu {
+    min-width: 22rem;
+  }
+}
+@media (max-width: 1199.98px) {
+  .app-navbar .rbt {
+    align-self: stretch;
+  }
+}
+
 /* ---- Cards, modals, badges ---- */
 .card,
 .modal-content {
