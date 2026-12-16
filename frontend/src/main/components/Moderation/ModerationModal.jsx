@@ -10,10 +10,15 @@ export default function ModerationModal({
   onSubmit,
   review,
 }) {
-  const title = status === "APPROVED" ? "Approve Review" : "Reject Review";
-  const actionText = status === "APPROVED" ? "Approve" : "Reject";
-  const actionVerb = status === "APPROVED" ? "approving" : "rejecting";
+  const isApproval = status === "APPROVED";
+  const title = isApproval ? "Approve Review" : "Reject Review";
+  const actionText = isApproval ? "Approve" : "Reject";
+  const instructions = isApproval
+    ? "Moderator comments are optional when approving a review."
+    : "Please add moderator comments before rejecting this review.";
   const isTooLong = moderatorComments.length > 255;
+  // Only a rejection needs a comment, so that the reviewer learns the reason
+  const isMissingComments = !isApproval && !moderatorComments.trim();
 
   return (
     <Modal show={show} onHide={onHide} centered>
@@ -21,7 +26,7 @@ export default function ModerationModal({
         <Modal.Title>{title}</Modal.Title>
       </Modal.Header>
       <Modal.Body>
-        <p>Please add moderator comments before {actionVerb} this review.</p>
+        <p>{instructions}</p>
         <Form.Group controlId="moderatorComments">
           <Form.Label>Moderator Comments</Form.Label>
           <Form.Control
@@ -50,9 +55,9 @@ export default function ModerationModal({
           Cancel
         </Button>
         <Button
-          variant={status === "APPROVED" ? "primary" : "danger"}
+          variant={isApproval ? "primary" : "danger"}
           onClick={onSubmit}
-          disabled={!moderatorComments.trim() || isTooLong}
+          disabled={isMissingComments || isTooLong}
           data-testid="moderation-modal-submit"
         >
           {actionText}
