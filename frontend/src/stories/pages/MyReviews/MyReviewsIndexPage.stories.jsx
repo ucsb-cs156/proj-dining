@@ -23,7 +23,7 @@ ThreeItemsOrdinaryUser.parameters = {
     http.get("/api/systemInfo", () => {
       return HttpResponse.json(systemInfoFixtures.showingNeither);
     }),
-    http.get("/api/reviews/all", () => {
+    http.get("/api/reviews/userReviews", () => {
       return HttpResponse.json(ReviewFixtures.threeReviews);
     }),
   ],
@@ -39,7 +39,7 @@ ThreeItemsAdminUser.parameters = {
     http.get("/api/systemInfo", () => {
       return HttpResponse.json(systemInfoFixtures.showingNeither);
     }),
-    http.get("/api/reviews/all", () => {
+    http.get("/api/reviews/userReviews", () => {
       return HttpResponse.json(ReviewFixtures.threeReviews);
     }),
     http.delete("/api/reviews", () => {
