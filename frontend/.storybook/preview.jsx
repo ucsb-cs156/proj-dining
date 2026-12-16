@@ -6,11 +6,10 @@ import "../src/main/styles/theme.css";
 import { mswLoader } from 'msw-storybook-addon/csf3'
 import { setupWorker } from 'msw/browser'
 
+import { useState } from "react";
 import { QueryClient, QueryClientProvider } from "react-query";
 import { ToastContainer } from "react-toastify";
 import {withRouter} from "storybook-addon-remix-react-router";
-
-const queryClient = new QueryClient();
 
 // Set up MSW with our own address for the service worker.
 // It is relative, because on GitHub Pages the Storybook is in a subfolder of the site, and
@@ -44,12 +43,18 @@ const preview = {
   },
 
   decorators: [
-    (Story) => (
-      <QueryClientProvider client={queryClient}>
-        <ToastContainer />
-        <Story />
-      </QueryClientProvider>
-    ),
+    (Story) => {
+      // Each story gets its own QueryClient. Storybook does not reload the page when you go from
+      // one story to another, so with a shared client, a story would show the data that the
+      // previous story left in the cache: the logged out home page would show a logged in user.
+      const [queryClient] = useState(() => new QueryClient());
+      return (
+        <QueryClientProvider client={queryClient}>
+          <ToastContainer />
+          <Story />
+        </QueryClientProvider>
+      );
+    },
     withRouter,
   ],
 
