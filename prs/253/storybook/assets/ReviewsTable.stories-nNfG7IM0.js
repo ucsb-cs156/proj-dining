@@ -1,0 +1,7 @@
+import{n as e}from"./rolldown-runtime-DkW27tQK.js";import{t}from"./react-B6tGW3fj.js";import{t as n}from"./jsx-runtime-ATHzeHXA.js";import{n as r,t as i}from"./reviewFixtures-CjytJ9ls.js";import{n as a,t as o}from"./ReviewsTable-C_tGa76v.js";var s,c,l,u,d,f,p;function m(){return(m=e((()=>{t(),a(),r(),s=n(),c={title:`components/Reviews/ReviewsTable`,component:o},l=e=>(0,s.jsx)(o,{...e}),u=l.bind({}),u.args={reviews:i.threeReviews,userOptions:!1,moderatorOptions:!1},d=l.bind({}),d.args={reviews:i.threeReviews,userOptions:!0,moderatorOptions:!1},f=l.bind({}),f.args={reviews:i.threeReviews,userOptions:!1,moderatorOptions:!0},p=[`RegView`,`UserView`,`ModView`],u.parameters={...u.parameters,docs:{...u.parameters?.docs,source:{originalSource:`args => {
+  return <ReviewsTable {...args} />;
+}`,...u.parameters?.docs?.source}}},d.parameters={...d.parameters,docs:{...d.parameters?.docs,source:{originalSource:`args => {
+  return <ReviewsTable {...args} />;
+}`,...d.parameters?.docs?.source}}},f.parameters={...f.parameters,docs:{...f.parameters?.docs,source:{originalSource:`args => {
+  return <ReviewsTable {...args} />;
+}`,...f.parameters?.docs?.source}}}})))()}m();export{f as ModView,u as RegView,d as UserView,p as __namedExportsOrder,c as default};

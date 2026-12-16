@@ -1,0 +1,7 @@
+import{n as e}from"./rolldown-runtime-DkW27tQK.js";import{t}from"./react-B6tGW3fj.js";import{t as n}from"./jsx-runtime-ATHzeHXA.js";import{i as r,n as i,r as a,t as o}from"./menuItemFixtures-OvDVhf8g.js";import{n as s,r as c}from"./currentUserFixtures-BuoqFIIv.js";var l,u,d,f,p,m,h;function g(){return(g=e((()=>{t(),r(),o(),c(),l=n(),u={title:`components/MenuItem/MenuItemTable`,component:a},d=e=>(0,l.jsx)(a,{...e}),f=d.bind({}),f.args={menuItems:[]},p=d.bind({}),p.args={menuItems:i.oneMenuItem,currentUser:s.userOnly},m=d.bind({}),m.args={menuItems:i.fiveMenuItems,currentUser:s.userOnly},h=[`Empty`,`OneMenuItem`,`FiveMenuItems`],f.parameters={...f.parameters,docs:{...f.parameters?.docs,source:{originalSource:`args => {
+  return <MenuItemTable {...args} />;
+}`,...f.parameters?.docs?.source}}},p.parameters={...p.parameters,docs:{...p.parameters?.docs,source:{originalSource:`args => {
+  return <MenuItemTable {...args} />;
+}`,...p.parameters?.docs?.source}}},m.parameters={...m.parameters,docs:{...m.parameters?.docs,source:{originalSource:`args => {
+  return <MenuItemTable {...args} />;
+}`,...m.parameters?.docs?.source}}}})))()}g();export{f as Empty,m as FiveMenuItems,p as OneMenuItem,h as __namedExportsOrder,u as default};
