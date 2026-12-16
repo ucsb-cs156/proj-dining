@@ -55,6 +55,12 @@ export default function ReviewsTable({
     setShowModerationModal(true);
   };
 
+  // Only hides the window: it still shows its contents while it fades out, and
+  // openModerationModal sets them again
+  const closeModerationModal = () => {
+    setShowModerationModal(false);
+  };
+
   const approveCallback = async (cell) => {
     openModerationModal(cell, "APPROVED");
   };
@@ -64,8 +70,8 @@ export default function ReviewsTable({
   };
 
   const handleModerationSubmit = () => {
-    /* istanbul ignore if */
-    if (!pendingCell || !moderationStatus) {
+    // The window can still be clicked while it fades out
+    if (!showModerationModal) {
       return;
     }
 
@@ -75,17 +81,7 @@ export default function ReviewsTable({
       moderatorComments,
     });
 
-    setShowModerationModal(false);
-    setPendingCell(null);
-    setModerationStatus(null);
-    setModeratorComments("");
-  };
-
-  const handleCloseModerationModal = () => {
-    setShowModerationModal(false);
-    setPendingCell(null);
-    setModerationStatus(null);
-    setModeratorComments("");
+    closeModerationModal();
   };
 
   const columns = [
@@ -146,7 +142,7 @@ export default function ReviewsTable({
       <OurTable data={reviews} columns={columns} testid={"Reviewstable"} />
       <ModerationModal
         show={showModerationModal}
-        onHide={handleCloseModerationModal}
+        onHide={closeModerationModal}
         status={moderationStatus}
         moderatorComments={moderatorComments}
         onModeratorCommentsChange={setModeratorComments}

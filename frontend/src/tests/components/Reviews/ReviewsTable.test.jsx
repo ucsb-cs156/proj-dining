@@ -299,6 +299,90 @@ describe("ReviewsTable tests", () => {
     );
   });
 
+  test.each(["moderation-modal-submit", "Cancel"])(
+    "the approve modal does not change while it closes after clicking %s",
+    async (button) => {
+      const axiosMock = new AxiosMockAdapter(axios);
+      axiosMock.onPut("/api/reviews/moderate").reply(200, {
+        message: "Review moderated",
+      });
+
+      render(
+        <QueryClientProvider client={queryClient}>
+          <ReviewsTable
+            reviews={ReviewFixtures.threeReviews}
+            userOptions={false}
+            moderatorOptions={true}
+          />
+        </QueryClientProvider>,
+      );
+
+      fireEvent.click(
+        screen.getByTestId("Reviewstable-cell-row-0-col-Approve-button"),
+      );
+      fireEvent.change(screen.getByTestId("moderation-modal-comments"), {
+        target: { value: "Looks good" },
+      });
+
+      const modal = screen.getByRole("dialog");
+      const textBeforeClosing = modal.textContent;
+      expect(textBeforeClosing).toContain("Approve Review");
+      expect(textBeforeClosing).toContain("Review ID: 1");
+
+      fireEvent.click(
+        button === "Cancel"
+          ? screen.getByText("Cancel")
+          : screen.getByTestId(button),
+      );
+
+      // still in the document, because it is fading out
+      expect(modal).toBeInTheDocument();
+      expect(modal).not.toHaveClass("show");
+      expect(modal.textContent).toBe(textBeforeClosing);
+      expect(screen.getByTestId("moderation-modal-comments")).toHaveValue(
+        "Looks good",
+      );
+
+      await waitFor(() => expect(modal).not.toBeInTheDocument());
+
+      // the next review starts without the comments of the previous one
+      fireEvent.click(
+        screen.getByTestId("Reviewstable-cell-row-1-col-Reject-button"),
+      );
+      expect(screen.getByText("Reject Review")).toBeInTheDocument();
+      expect(screen.getByRole("dialog")).toHaveTextContent("Review ID: 2");
+      expect(screen.getByTestId("moderation-modal-comments")).toHaveValue("");
+    },
+  );
+
+  test("clicking Approve again while the modal closes does not submit twice", async () => {
+    const axiosMock = new AxiosMockAdapter(axios);
+    axiosMock.onPut("/api/reviews/moderate").reply(200, {
+      message: "Review moderated",
+    });
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <ReviewsTable
+          reviews={ReviewFixtures.threeReviews}
+          userOptions={false}
+          moderatorOptions={true}
+        />
+      </QueryClientProvider>,
+    );
+
+    fireEvent.click(
+      screen.getByTestId("Reviewstable-cell-row-0-col-Approve-button"),
+    );
+    const submitButton = screen.getByTestId("moderation-modal-submit");
+    fireEvent.click(submitButton);
+    expect(submitButton).toBeInTheDocument();
+    fireEvent.click(submitButton);
+
+    await waitFor(() => expect(submitButton).not.toBeInTheDocument());
+    expect(axiosMock.history.put.length).toBe(1);
+  });
+
   test("opens reject modal and closes without submitting", async () => {
     const axiosMock = new AxiosMockAdapter(axios);
     axiosMock.onPut("/api/reviews/moderate").reply(200, {
