@@ -8,6 +8,10 @@ import ModeratorsIndexPage from "main/pages/Admin/ModeratorsIndexPage";
 export default {
   title: "pages/Admin/ModeratorsIndexPage",
   component: ModeratorsIndexPage,
+  parameters: {
+    // Each story has its own API responses, so on the Docs page each one needs its own frame
+    docs: { story: { inline: false, height: "600px" } },
+  },
 };
 
 // In-memory moderators list so that adding/deleting in the story updates the table.

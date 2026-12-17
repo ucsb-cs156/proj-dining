@@ -7,6 +7,10 @@ import ProfilePage from "main/pages/ProfilePage";
 export default {
   title: "pages/ProfilePage",
   component: ProfilePage,
+  parameters: {
+    // Each story has its own API responses, so on the Docs page each one needs its own frame
+    docs: { story: { inline: false, height: "600px" } },
+  },
 };
 
 const Template = () => <ProfilePage />;

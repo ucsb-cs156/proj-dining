@@ -9,6 +9,10 @@ import { diningCommonsFixtures } from "../../fixtures/diningCommonsFixtures";
 export default {
   title: "pages/HomePage",
   component: HomePage,
+  parameters: {
+    // Each story has its own API responses, so on the Docs page each one needs its own frame
+    docs: { story: { inline: false, height: "600px" } },
+  },
   // The page starts with today's date, so freeze it: otherwise the story changes every day
   beforeEach: () => {
     MockDate.set("2026-10-01T12:00:00");

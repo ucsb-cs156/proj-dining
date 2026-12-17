@@ -1,0 +1,11 @@
+/*
+ * Stories that have their own frame on a Docs page, because of docs.story.inline: false.
+ * The frame is narrower than 1200px, so the menu bar of the app would be collapsed. Lay out the
+ * page larger than the frame (100% / 0.7 = 142.86%), and scale it down to fit.
+ */
+.sb-story iframe {
+  width: 142.86% !important;
+  height: 142.86% !important;
+  transform: scale(0.7);
+  transform-origin: 0 0;
+}
