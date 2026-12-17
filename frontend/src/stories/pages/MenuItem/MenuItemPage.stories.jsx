@@ -10,6 +10,8 @@ export default {
   title: "pages/MenuItem/MenuItemPage",
   component: MenuItemPage,
   parameters: {
+    // Each story has its own API responses, so on the Docs page each one needs its own frame
+    docs: { story: { inline: false, height: "600px" } },
     msw: [
       // Mocking the API response for the specific dateTime and diningCommonsCode
       http.get("/api/diningcommons/2024-11-25/portola/breakfast", () => {

@@ -78,6 +78,7 @@ Or add `/swagger-ui/index.html` to the URL of your dokku deployment.
 * This should put the storybook on http://localhost:6006
 * Additional stories are added under frontend/src/stories
 * If a story shows the current date or time, freeze it with `mockdate`, as in `HomePage.stories.jsx`. Otherwise the story changes every day, and Chromatic reports a change that nobody made
+* If the stories of a page have different mock API responses, show each one in its own frame on the Docs page, with `docs.story.inline: false`, as in `HomePage.stories.jsx`. Otherwise all of them show the responses of the last story
 
 For documentation on React Storybook, see: 
 * <https://ucsb-cs156.github.io/topics/storybook/>
